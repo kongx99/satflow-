@@ -1,0 +1,14 @@
+{
+  "name": "satflow-platform",
+  "version": "1.0.0",
+  "description": "SatFlow — Bitcoin Business Platform",
+  "private": true,
+  "scripts": {
+    "start": "node backend/src/index.js",
+    "dev": "node --watch backend/src/index.js",
+    "build": "echo 'Static site - no build needed'"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

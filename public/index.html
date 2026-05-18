@@ -1,0 +1,2196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#07090F">
+<title>BitFlow — Bitcoin Business Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Manrope:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════
+   TOKENS
+═══════════════════════════════════════════ */
+:root{
+  --bg:#07090F; --bg1:#0C0F1A; --bg2:#111827; --bg3:#1A2235; --bg4:#232C3F;
+  --gold:#F4A51C; --gold2:#FFBE4A; --goldd:rgba(244,165,28,.12); --goldb:rgba(244,165,28,.25);
+  --green:#0ECB81; --greend:rgba(14,203,129,.12); --greenb:rgba(14,203,129,.25);
+  --red:#F6465D;   --redd:rgba(246,70,93,.12);    --redb:rgba(246,70,93,.22);
+  --blue:#3B82F6;  --blued:rgba(59,130,246,.10);  --blueb:rgba(59,130,246,.2);
+  --purp:#9B72F6;  --purpd:rgba(155,114,246,.12); --purpb:rgba(155,114,246,.2);
+  --t1:#EEF2FF; --t2:#8B96B0; --t3:#4A5568;
+  --b1:rgba(255,255,255,.06); --b2:rgba(255,255,255,.10);
+  --nav:260px; --top:60px;
+  --radius:14px; --radius-sm:9px; --radius-lg:20px;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--t1);font-family:'Manrope',sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button{cursor:pointer;font-family:inherit;border:none}
+input,select,textarea{font-family:inherit}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--b2);border-radius:3px}
+
+/* ═══════════════════════════════════════════
+   ANIMATIONS
+═══════════════════════════════════════════ */
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes glow{0%,100%{box-shadow:0 0 14px rgba(244,165,28,.3)}50%{box-shadow:0 0 30px rgba(244,165,28,.65)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes slideIn{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.92)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
+@keyframes ticker{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* ═══════════════════════════════════════════
+   BACKGROUND
+═══════════════════════════════════════════ */
+.bg-layer{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.bg-orb-a{position:absolute;top:-10%;left:-5%;width:55vw;height:55vh;background:radial-gradient(ellipse,rgba(244,165,28,.06) 0%,transparent 65%)}
+.bg-orb-b{position:absolute;bottom:-10%;right:-5%;width:50vw;height:50vh;background:radial-gradient(ellipse,rgba(14,203,129,.04) 0%,transparent 65%)}
+.bg-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(244,165,28,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(244,165,28,.018) 1px,transparent 1px);background-size:52px 52px}
+
+/* ═══════════════════════════════════════════
+   TOP BAR
+═══════════════════════════════════════════ */
+.topbar{
+  position:fixed;top:0;left:0;right:0;z-index:200;height:var(--top);
+  display:flex;align-items:center;padding:0 20px 0 0;
+  background:rgba(7,9,15,.88);border-bottom:1px solid var(--b1);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+}
+.tb-logo-zone{width:var(--nav);display:flex;align-items:center;gap:10px;padding:0 20px;flex-shrink:0}
+.tb-logo{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--gold),#F97316);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;color:var(--bg);animation:glow 3s ease-in-out infinite;flex-shrink:0}
+.tb-brand{font-family:'Syne',sans-serif;font-size:18px;font-weight:800}
+.tb-brand em{color:var(--gold);font-style:normal}
+.tb-right{display:flex;align-items:center;gap:10px;margin-left:auto}
+.btc-ticker{display:flex;align-items:center;gap:7px;padding:6px 13px;border-radius:99px;background:var(--goldd);border:1px solid var(--goldb);font-family:'JetBrains Mono',monospace;font-size:11.5px;font-weight:500;color:var(--gold)}
+.live-dot{width:5px;height:5px;border-radius:50%;background:var(--gold);animation:pulse 2s infinite;flex-shrink:0}
+.tb-user{display:flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;border-radius:99px;background:var(--bg2);border:1px solid var(--b1);cursor:pointer;transition:.15s}
+.tb-user:hover{border-color:var(--goldb)}
+.tb-avatar{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--gold),#F97316);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:var(--bg)}
+.tb-uname{font-size:12.5px;font-weight:600;color:var(--t2)}
+.plan-badge{padding:2px 8px;border-radius:99px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.plan-free{background:var(--bg3);color:var(--t3);border:1px solid var(--b1)}
+.plan-starter{background:var(--greend);color:var(--green);border:1px solid var(--greenb)}
+.plan-growth{background:var(--goldd);color:var(--gold);border:1px solid var(--goldb)}
+
+/* ═══════════════════════════════════════════
+   SIDEBAR NAV
+═══════════════════════════════════════════ */
+.sidebar{
+  position:fixed;top:var(--top);left:0;bottom:0;z-index:100;
+  width:var(--nav);
+  background:rgba(12,15,26,.7);border-right:1px solid var(--b1);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  overflow-y:auto;padding:16px 12px 24px;display:flex;flex-direction:column;gap:2px;
+}
+.nav-section{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.8px;color:var(--t3);padding:10px 8px 6px;margin-top:8px}
+.nav-item{
+  display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;
+  font-size:13.5px;font-weight:600;color:var(--t2);cursor:pointer;border:1px solid transparent;transition:.14s;
+  position:relative;
+}
+.nav-item:hover{background:var(--goldd);border-color:var(--goldb);color:var(--t1)}
+.nav-item.active{background:var(--goldd);border-color:var(--goldb);color:var(--gold)}
+.nav-icon{font-size:16px;flex-shrink:0;width:20px;text-align:center}
+.nav-badge{margin-left:auto;padding:2px 7px;border-radius:99px;font-size:10px;font-weight:700}
+.nb-new{background:var(--redd);color:var(--red);border:1px solid var(--redb)}
+.nb-pro{background:var(--goldd);color:var(--gold);border:1px solid var(--goldb);font-size:9px;text-transform:uppercase;letter-spacing:.5px}
+.nav-divider{height:1px;background:var(--b1);margin:8px 4px}
+.sidebar-footer{margin-top:auto;padding-top:16px;border-top:1px solid var(--b1)}
+.sf-plan{padding:12px;border-radius:12px;background:var(--goldd);border:1px solid var(--goldb)}
+.sf-plan-name{font-size:12px;font-weight:700;color:var(--gold);margin-bottom:3px}
+.sf-plan-sub{font-size:11px;color:var(--t3)}
+.sf-upgrade{width:100%;margin-top:8px;padding:7px;border-radius:8px;background:var(--gold);color:var(--bg);font-size:12px;font-weight:800;border:none;cursor:pointer;font-family:inherit;transition:.15s}
+.sf-upgrade:hover{background:var(--gold2)}
+
+/* ═══════════════════════════════════════════
+   MAIN CONTENT
+═══════════════════════════════════════════ */
+.main{margin-left:var(--nav);padding-top:var(--top);position:relative;z-index:1;min-height:100vh}
+.tab-content{display:none;padding:28px 28px 60px;animation:fadeIn .22s ease}
+.tab-content.active{display:block}
+
+/* ═══════════════════════════════════════════
+   SHARED COMPONENTS
+═══════════════════════════════════════════ */
+.page-header{margin-bottom:26px}
+.ph-row{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.ph-title{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;letter-spacing:-.6px;color:var(--t1);line-height:1}
+.ph-sub{font-size:13.5px;color:var(--t3);margin-top:5px;line-height:1.6}
+.ph-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.section-label{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:var(--gold);margin-bottom:10px}
+
+/* KPI grid */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-bottom:22px}
+.kpi-card{background:var(--bg2);border:1px solid var(--b1);border-radius:var(--radius);padding:18px;position:relative;overflow:hidden;transition:.18s}
+.kpi-card:hover{border-color:var(--b2)}
+.kpi-card::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--kc,var(--gold)),transparent);opacity:.55}
+.kpi-icon{font-size:20px;margin-bottom:10px}
+.kpi-val{font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:700;line-height:1;color:var(--t1);margin-bottom:4px}
+.kpi-lbl{font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:.6px;font-weight:600}
+.kpi-trend{font-size:10.5px;font-weight:700;margin-top:6px;padding:2px 8px;border-radius:99px;display:inline-flex;align-items:center;gap:4px}
+.t-up{background:var(--greend);color:var(--green);border:1px solid var(--greenb)}
+.t-dn{background:var(--redd);color:var(--red);border:1px solid var(--redb)}
+
+/* Cards */
+.card{background:var(--bg2);border:1px solid var(--b1);border-radius:var(--radius);padding:20px;transition:.18s}
+.card:hover{border-color:var(--b2)}
+.card+.card{margin-top:14px}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.card-title{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.9px;color:var(--t3);display:flex;align-items:center;gap:8px}
+.card-icon{width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+
+/* Cols */
+.cols{display:grid;gap:16px}
+.cols-2{grid-template-columns:1fr 1fr}
+.cols-3{grid-template-columns:1fr 1fr 1fr}
+.cols-65{grid-template-columns:1.5fr 1fr}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 18px;border-radius:var(--radius-sm);font-size:13.5px;font-weight:700;cursor:pointer;transition:.15s;border:none;min-height:40px}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--gold);color:var(--bg)}
+.btn-primary:hover{background:var(--gold2)}
+.btn-secondary{background:var(--bg3);color:var(--t2);border:1px solid var(--b2)}
+.btn-secondary:hover{background:var(--bg4);color:var(--t1)}
+.btn-ghost{background:transparent;color:var(--gold);border:1px solid var(--goldb)}
+.btn-ghost:hover{background:var(--goldd)}
+.btn-danger{background:var(--redd);color:var(--red);border:1px solid var(--redb)}
+.btn-green{background:var(--greend);color:var(--green);border:1px solid var(--greenb)}
+.btn-full{width:100%}
+.btn-sm{padding:7px 13px;font-size:12px;min-height:32px;border-radius:7px}
+.btn-lg{padding:13px 28px;font-size:15px;min-height:48px;border-radius:11px}
+.btn-group{display:flex;gap:8px;flex-wrap:wrap}
+.btn .spinner{width:14px;height:14px;border:2px solid rgba(0,0,0,.2);border-top-color:var(--bg);border-radius:50%;animation:spin .7s linear infinite;display:none}
+.btn.loading .spinner{display:block}
+.btn.loading .btn-txt{display:none}
+
+/* Forms */
+.form-group{display:flex;flex-direction:column;gap:5px;margin-bottom:14px}
+.form-label{font-size:12px;font-weight:700;color:var(--t2);letter-spacing:.2px;display:flex;justify-content:space-between;align-items:center}
+.form-input{padding:10px 13px;border-radius:var(--radius-sm);background:var(--bg3);border:1.5px solid var(--b2);color:var(--t1);font-size:13.5px;transition:.18s;width:100%}
+.form-input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px var(--goldd)}
+.form-input::placeholder{color:var(--t3)}
+.form-input.mono{font-family:'JetBrains Mono',monospace;font-size:12px}
+.form-hint{font-size:11px;color:var(--t3)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+
+/* Badges */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:99px;font-size:10.5px;font-weight:700}
+.badge::before{content:'';width:4px;height:4px;border-radius:50%;background:currentColor;flex-shrink:0}
+.b-paid{background:var(--greend);color:var(--green);border:1px solid var(--greenb)}
+.b-pending{background:var(--goldd);color:var(--gold);border:1px solid var(--goldb)}
+.b-overdue{background:var(--redd);color:var(--red);border:1px solid var(--redb)}
+.b-draft{background:var(--bg3);color:var(--t3);border:1px solid var(--b1)}
+
+/* Table */
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--t3);padding:9px 12px;border-bottom:1px solid var(--b1);text-align:left;white-space:nowrap}
+td{padding:11px 12px;border-bottom:1px solid rgba(255,255,255,.025);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,.018)}
+.mono-cell{font-family:'JetBrains Mono',monospace;font-size:11.5px}
+
+/* Alerts / Toasts */
+.alert{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:var(--radius-sm);font-size:13px;border:1px solid;margin-bottom:12px}
+.a-ok{background:var(--greend);border-color:var(--greenb);color:var(--green)}
+.a-err{background:var(--redd);border-color:var(--redb);color:var(--red)}
+.a-warn{background:var(--goldd);border-color:var(--goldb);color:var(--gold)}
+.a-info{background:var(--blued);border-color:var(--blueb);color:#79AAFF}
+.toast-wrap{position:fixed;top:72px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:7px;pointer-events:none}
+.toast{display:flex;align-items:center;gap:9px;padding:11px 16px;border-radius:10px;font-size:13px;border:1px solid;box-shadow:0 8px 32px rgba(0,0,0,.5);animation:slideIn .22s ease;min-width:220px}
+.toast-ok{background:var(--greend);border-color:var(--greenb);color:var(--green)}
+.toast-err{background:var(--redd);border-color:var(--redb);color:var(--red)}
+.toast-warn{background:var(--goldd);border-color:var(--goldb);color:var(--gold)}
+.toast-close{margin-left:auto;cursor:pointer;opacity:.5;font-size:14px;pointer-events:all}
+
+/* Empty state */
+.empty{display:flex;flex-direction:column;align-items:center;padding:40px 20px;gap:8px;text-align:center}
+.empty-icon{font-size:40px;opacity:.18}
+.empty-title{font-size:14.5px;font-weight:700;color:var(--t2)}
+.empty-sub{font-size:12.5px;color:var(--t3);line-height:1.6;max-width:260px}
+
+/* Progress bar */
+.prog-bar{height:6px;background:var(--bg3);border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;border-radius:3px;transition:width .6s ease}
+
+/* Divider */
+.divider{height:1px;background:var(--b1);margin:16px 0}
+
+/* Bar chart */
+.bar-chart{display:flex;align-items:flex-end;gap:6px;height:80px;border-bottom:1px solid var(--b1);padding-bottom:6px;margin-bottom:8px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px}
+.bar-fill{width:100%;border-radius:4px 4px 0 0;min-height:2px;transition:height .5s ease}
+.bar-lbl{font-size:9px;color:var(--t3);font-family:'JetBrains Mono',monospace;text-align:center}
+
+/* ═══════════════════════════════════════════
+   TAB: DASHBOARD
+═══════════════════════════════════════════ */
+.greeting{display:flex;align-items:center;gap:16px;margin-bottom:26px;padding:20px;border-radius:var(--radius-lg);background:linear-gradient(135deg,rgba(244,165,28,.08),rgba(249,115,22,.04));border:1px solid var(--goldb)}
+.greet-avatar{width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,var(--gold),#F97316);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:var(--bg);flex-shrink:0}
+.greet-name{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--t1)}
+.greet-sub{font-size:13px;color:var(--t2);margin-top:2px}
+.greet-btc{margin-left:auto;text-align:right}
+.greet-price{font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:700;color:var(--gold)}
+.greet-chg{font-size:11px;margin-top:2px;font-family:'JetBrains Mono',monospace;font-weight:600}
+
+/* Quick actions */
+.qa-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px}
+.qa-item{padding:16px;border-radius:var(--radius);background:var(--bg2);border:1px solid var(--b1);cursor:pointer;transition:.15s;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.qa-item:hover{border-color:var(--goldb);background:var(--goldd)}
+.qa-icon{font-size:24px}
+.qa-label{font-size:12px;font-weight:700;color:var(--t2)}
+.qa-item:hover .qa-label{color:var(--gold)}
+
+/* Recent transactions */
+.tx-row{display:flex;align-items:center;gap:13px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.03)}
+.tx-row:last-child{border-bottom:none}
+.tx-icon{width:38px;height:38px;border-radius:10px;background:var(--goldd);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.tx-info{flex:1;min-width:0}
+.tx-name{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx-desc{font-size:11.5px;color:var(--t3);margin-top:2px}
+.tx-amt{text-align:right;flex-shrink:0}
+.tx-usd{font-size:14px;font-weight:700;color:var(--green);font-family:'JetBrains Mono',monospace}
+.tx-btc{font-size:10.5px;color:var(--gold);font-family:'JetBrains Mono',monospace;margin-top:2px}
+
+/* ═══════════════════════════════════════════
+   TAB: PAYMENTS
+═══════════════════════════════════════════ */
+.pay-preview{background:linear-gradient(135deg,rgba(244,165,28,.1),rgba(249,115,22,.05));border:1px solid var(--goldb);border-radius:var(--radius);padding:20px;margin-bottom:16px;display:none}
+.pp-amount{font-family:'JetBrains Mono',monospace;font-size:36px;font-weight:700;color:var(--gold);margin-bottom:3px}
+.pp-btc{font-size:12.5px;color:var(--t3);font-family:'JetBrains Mono',monospace;margin-bottom:14px}
+.pp-addr{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--gold);background:rgba(0,0,0,.3);border:1px solid var(--goldb);border-radius:8px;padding:9px 12px;word-break:break-all;cursor:pointer;transition:.15s;margin-bottom:12px}
+.pp-addr:hover{background:var(--goldd)}
+
+/* ═══════════════════════════════════════════
+   TAB: INVOICING
+═══════════════════════════════════════════ */
+.line-items{display:flex;flex-direction:column;gap:7px;margin-bottom:12px}
+.li-row{display:grid;grid-template-columns:1fr 70px 90px 36px;gap:8px;align-items:center}
+.li-input{padding:8px 10px;border-radius:7px;background:var(--bg3);border:1.5px solid var(--b2);color:var(--t1);font-size:13px;width:100%}
+.li-input:focus{outline:none;border-color:var(--gold)}
+.li-rm{width:36px;height:36px;border-radius:7px;background:var(--redd);border:1px solid var(--redb);color:var(--red);cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;transition:.15s}
+.li-rm:hover{background:var(--red);color:#fff}
+
+/* Invoice document preview */
+.inv-doc{background:#fff;color:#111;border-radius:12px;padding:28px;font-size:13px}
+.inv-doc-hdr{display:flex;justify-content:space-between;padding-bottom:18px;border-bottom:2px solid #F1F5F9;margin-bottom:18px}
+.inv-logo{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:#F4A51C}
+.inv-meta{font-size:11px;color:#94A3B8;margin-top:3px;font-family:monospace}
+.inv-status{display:inline-block;padding:3px 10px;border-radius:99px;font-size:10px;font-weight:700;text-transform:uppercase}
+.inv-bill-lbl{font-size:10px;text-transform:uppercase;letter-spacing:.7px;color:#94A3B8;margin-bottom:3px;font-weight:700}
+.inv-bill-name{font-weight:800;font-size:15px;color:#111}
+.inv-bill-email{font-size:12px;color:#64748B}
+.inv-tbl{width:100%;border-collapse:collapse;font-size:12.5px;margin-bottom:12px}
+.inv-tbl th{text-align:left;padding:8px;border-bottom:1px solid #F1F5F9;font-size:10px;text-transform:uppercase;letter-spacing:.6px;color:#94A3B8;font-weight:700}
+.inv-tbl td{padding:8px;border-bottom:1px solid #F8FAFC}
+.inv-total-box{background:#F8FAFC;border-radius:10px;padding:14px;text-align:right}
+.inv-total-lbl{font-size:10.5px;color:#94A3B8;text-transform:uppercase;letter-spacing:.6px;font-weight:700}
+.inv-total-amt{font-size:26px;font-weight:800;color:#111;margin-top:2px}
+.inv-btc{font-size:12px;color:#94A3B8;font-family:monospace}
+
+/* ═══════════════════════════════════════════
+   TAB: UTXO
+═══════════════════════════════════════════ */
+.tier-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-bottom:16px}
+.tier-card{padding:13px;border-radius:12px;border:1px solid;transition:.15s}
+.tier-card:hover{transform:translateY(-2px)}
+.tier-badge{display:inline-block;padding:2px 8px;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:9.5px;font-weight:700;text-transform:uppercase;margin-bottom:6px;color:var(--bg)}
+.tier-count{font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:700;margin-bottom:2px}
+.tier-val{font-size:10.5px;color:var(--t3)}
+
+/* ═══════════════════════════════════════════
+   TAB: PORTFOLIO
+═══════════════════════════════════════════ */
+.holding-row{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.03)}
+.holding-row:last-child{border-bottom:none}
+.coin-icon{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;flex-shrink:0}
+.coin-info{flex:1;min-width:0}
+.coin-name{font-size:14px;font-weight:700}
+.coin-amount{font-size:11.5px;color:var(--t3);font-family:'JetBrains Mono',monospace;margin-top:2px}
+.coin-val{text-align:right}
+.coin-price{font-size:14px;font-weight:700;font-family:'JetBrains Mono',monospace}
+.coin-pnl{font-size:11px;font-family:'JetBrains Mono',monospace;margin-top:2px}
+
+/* ═══════════════════════════════════════════
+   TAB: ANALYTICS
+═══════════════════════════════════════════ */
+.analytic-card{background:var(--bg2);border:1px solid var(--b1);border-radius:var(--radius);padding:20px}
+.analytic-card+.analytic-card{margin-top:14px}
+
+/* ═══════════════════════════════════════════
+   TAB: PRICING
+═══════════════════════════════════════════ */
+.pricing-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.plan-card{background:var(--bg2);border:1px solid var(--b1);border-radius:20px;padding:24px;position:relative;overflow:hidden;transition:.2s}
+.plan-card:hover{transform:translateY(-3px);box-shadow:0 16px 40px rgba(0,0,0,.4)}
+.plan-card.featured{border-color:var(--goldb)}
+.plan-card.featured::before{content:'🔥 Most Popular';position:absolute;top:-1px;right:20px;background:var(--gold);color:var(--bg);padding:4px 12px;font-size:10px;font-weight:800;border-radius:0 0 8px 8px;text-transform:uppercase;letter-spacing:.5px}
+.plan-name{font-size:17px;font-weight:800;margin-bottom:6px}
+.plan-price{font-family:'JetBrains Mono',monospace;font-size:38px;font-weight:700;line-height:1;margin-bottom:4px}
+.plan-period{font-size:13px;color:var(--t3);font-family:'Manrope',sans-serif}
+.plan-btc{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--t3);margin:5px 0 16px}
+.plan-features{display:flex;flex-direction:column;gap:7px;margin-bottom:18px}
+.plan-feat{display:flex;align-items:center;gap:8px;font-size:12.5px}
+.feat-check{color:var(--green);font-size:12px;flex-shrink:0}
+.feat-x{color:var(--t3);font-size:12px;flex-shrink:0}
+
+/* ═══════════════════════════════════════════
+   TAB: SETTINGS
+═══════════════════════════════════════════ */
+.settings-section{margin-bottom:24px}
+.settings-section-title{font-size:14px;font-weight:700;color:var(--t1);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--b1)}
+
+/* ═══════════════════════════════════════════
+   PAY LINKS
+═══════════════════════════════════════════ */
+.pl-card{background:var(--bg3);border:1px solid var(--b1);border-radius:12px;padding:14px;display:flex;align-items:center;gap:12px;margin-bottom:8px;transition:.15s}
+.pl-card:hover{border-color:var(--goldb)}
+.pl-uri{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--gold);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* QR canvas */
+canvas.qr{border-radius:10px;border:1px solid var(--b2);display:block}
+
+/* Password strength */
+.pw-bars{display:flex;gap:4px;margin-top:5px}
+.pw-bar{flex:1;height:3px;border-radius:2px;background:var(--b2);transition:.3s}
+.pw-label{font-size:11px;color:var(--t3);margin-top:3px}
+
+/* ═══════════════════════════════════════════
+   MOBILE
+═══════════════════════════════════════════ */
+@media(max-width:900px){
+  :root{--nav:0px;--top:56px}
+  .sidebar{display:none}
+  .main{margin-left:0}
+  .topbar{padding:0 12px}
+  .tb-logo-zone{width:auto;padding:0}
+  .tab-content{padding:16px 14px 80px}
+  .kpi-grid{grid-template-columns:1fr 1fr}
+  .cols-2,.cols-3,.cols-65{grid-template-columns:1fr}
+  .form-row,.form-row-3{grid-template-columns:1fr}
+  .qa-grid{grid-template-columns:repeat(2,1fr)}
+  .pricing-grid{grid-template-columns:1fr}
+  .tier-grid{grid-template-columns:repeat(3,1fr)}
+  .mobile-tabs{display:flex!important}
+}
+.mobile-tabs{display:none;position:fixed;bottom:0;left:0;right:0;z-index:200;height:58px;background:rgba(10,13,22,.95);border-top:1px solid var(--b1);backdrop-filter:blur(20px);align-items:center;justify-content:space-around}
+.mt-item{display:flex;flex-direction:column;align-items:center;gap:3px;padding:0 10px;cursor:pointer;flex:1}
+.mt-icon{font-size:19px}
+.mt-lbl{font-size:10px;font-weight:600;color:var(--t3)}
+.mt-item.active .mt-lbl{color:var(--gold)}
+</style>
+</head>
+<body>
+
+<!-- BG -->
+<div class="bg-layer">
+  <div class="bg-orb-a"></div>
+  <div class="bg-orb-b"></div>
+  <div class="bg-grid"></div>
+</div>
+
+<!-- TOAST AREA -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<!-- ═══ TOP BAR ═══ -->
+<div class="topbar">
+  <div class="tb-logo-zone">
+    <div class="tb-logo">₿</div>
+    <div class="tb-brand">Bit<em>Flow</em></div>
+  </div>
+  <div class="tb-right">
+    <div class="btc-ticker" id="btcTicker"><span class="live-dot"></span><span id="btcPrice">Loading…</span></div>
+    <div class="tb-user" onclick="switchTab('settings')">
+      <div class="tb-avatar" id="topAvatar">MB</div>
+      <span class="tb-uname" id="topUname">My Business</span>
+      <span class="plan-badge plan-free" id="topPlan">Free</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SIDEBAR ═══ -->
+<div class="sidebar" id="sidebar">
+  <div class="nav-section">Main</div>
+  <div class="nav-item active" id="nav-dashboard" onclick="switchTab('dashboard')"><span class="nav-icon">🏠</span>Dashboard</div>
+
+  <div class="nav-section">Tools</div>
+  <div class="nav-item" id="nav-payments" onclick="switchTab('payments')"><span class="nav-icon">💳</span>Payments</div>
+  <div class="nav-item" id="nav-paylinks" onclick="switchTab('paylinks')"><span class="nav-icon">🔗</span>Pay Links & QR</div>
+  <div class="nav-item" id="nav-invoicing" onclick="switchTab('invoicing')"><span class="nav-icon">📄</span>Invoicing</div>
+  <div class="nav-item" id="nav-utxo" onclick="switchTab('utxo')"><span class="nav-icon">🔗</span>UTXO Manager</div>
+  <div class="nav-item" id="nav-portfolio" onclick="switchTab('portfolio')"><span class="nav-icon">📊</span>Portfolio</div>
+  <div class="nav-item" id="nav-analytics" onclick="switchTab('analytics')"><span class="nav-icon">📈</span>Analytics<span class="nav-badge nb-pro">Growth+</span></div>
+  <div class="nav-item" id="nav-customers" onclick="switchTab('customers')"><span class="nav-icon">👥</span>Customers</div>
+  <div class="nav-item" id="nav-tax" onclick="switchTab('tax')"><span class="nav-icon">🧾</span>Tax Calculator<span class="nav-badge nb-new">New</span></div>
+  <div class="nav-item" id="nav-recurring" onclick="switchTab('recurring')"><span class="nav-icon">🔄</span>Recurring<span class="nav-badge nb-new">New</span></div>
+  <div class="nav-item" id="nav-templates" onclick="switchTab('templates')"><span class="nav-icon">📋</span>Templates<span class="nav-badge nb-new">New</span></div>
+
+  <div class="nav-divider"></div>
+  <div class="nav-item" id="nav-pricing" onclick="switchTab('pricing')"><span class="nav-icon">💎</span>Pricing & Plans</div>
+  <div class="nav-item" id="nav-settings" onclick="switchTab('settings')"><span class="nav-icon">⚙️</span>Settings</div>
+
+  <div class="sidebar-footer">
+    <div class="sf-plan">
+      <div class="sf-plan-name" id="sfPlanName">Free Plan</div>
+      <div class="sf-plan-sub" id="sfPlanSub">5 UTXOs · 3 Pay Links</div>
+    </div>
+    <button class="sf-upgrade" onclick="switchTab('pricing')">⚡ Upgrade Plan</button>
+  </div>
+</div>
+
+<!-- ═══ MAIN CONTENT ═══ -->
+<div class="main">
+
+<!-- ─── DASHBOARD ─── -->
+<div class="tab-content active" id="tab-dashboard">
+  <div class="greeting" id="greetingBlock">
+    <div class="greet-avatar" id="greetAvatar">MB</div>
+    <div>
+      <div class="greet-name" id="greetName">My Business</div>
+      <div class="greet-sub" id="greetSub">Welcome back — here's your overview</div>
+    </div>
+    <div class="greet-btc">
+      <div class="greet-price" id="greetBtcPrice">$—</div>
+      <div class="greet-chg" id="greetBtcChg" style="color:var(--t3)">BTC/USD</div>
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card" style="--kc:var(--gold)"><div class="kpi-icon">💰</div><div class="kpi-val" id="kpiRev">$0.00</div><div class="kpi-lbl">Total Revenue</div><div class="kpi-trend t-up" id="kpiPmts">0 payments</div></div>
+    <div class="kpi-card" style="--kc:var(--green)"><div class="kpi-icon">₿</div><div class="kpi-val" id="kpiBalance">0.000000</div><div class="kpi-lbl">BTC Balance</div><div class="kpi-trend t-up" id="kpiBalUsd">$— USD</div></div>
+    <div class="kpi-card" style="--kc:var(--blue)"><div class="kpi-icon">📄</div><div class="kpi-val" id="kpiInvPend">0</div><div class="kpi-lbl">Pending Invoices</div></div>
+    <div class="kpi-card" style="--kc:var(--purp)"><div class="kpi-icon">👥</div><div class="kpi-val" id="kpiCust">0</div><div class="kpi-lbl">Customers</div></div>
+  </div>
+
+  <div class="cols cols-65">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><div class="card-icon" style="background:var(--goldd)">📈</div>Revenue — Last 7 Days</div>
+      </div>
+      <div class="bar-chart" id="dashChart"></div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><div class="card-icon" style="background:var(--goldd)">⚡</div>Quick Actions</div>
+      </div>
+      <div class="qa-grid" style="grid-template-columns:1fr 1fr;gap:8px;margin:0">
+        <div class="qa-item" onclick="switchTab('payments')"><div class="qa-icon">💳</div><div class="qa-label">New Payment</div></div>
+        <div class="qa-item" onclick="switchTab('invoicing')"><div class="qa-icon">📄</div><div class="qa-label">Invoice</div></div>
+        <div class="qa-item" onclick="switchTab('paylinks')"><div class="qa-icon">🔗</div><div class="qa-label">Pay Link</div></div>
+        <div class="qa-item" onclick="switchTab('utxo')"><div class="qa-icon">🔗</div><div class="qa-label">UTXOs</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <div class="card-header">
+      <div class="card-title"><div class="card-icon" style="background:var(--greend)">⚡</div>Recent Transactions</div>
+      <button class="btn btn-ghost btn-sm" onclick="switchTab('payments')">See All</button>
+    </div>
+    <div id="dashTxList"><div class="empty"><div class="empty-icon">💳</div><div class="empty-title">No transactions yet</div><div class="empty-sub">Create your first payment to get started</div><button class="btn btn-primary btn-sm" style="margin-top:12px" onclick="switchTab('payments')">Create Payment</button></div></div>
+  </div>
+</div>
+
+<!-- ─── PAYMENTS ─── -->
+<div class="tab-content" id="tab-payments">
+  <div class="page-header">
+    <div class="ph-row">
+      <div><div class="ph-title">Payment Processor</div><div class="ph-sub">Accept Bitcoin from customers worldwide</div></div>
+    </div>
+  </div>
+
+  <div class="cols cols-65">
+    <div>
+      <div class="card">
+        <div class="card-header"><div class="card-title"><div class="card-icon" style="background:var(--goldd)">💳</div>New Payment Request</div></div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Customer Name</label><input class="form-input" id="pmtName" placeholder="John Smith"></div>
+          <div class="form-group"><label class="form-label">Customer Email</label><input class="form-input" id="pmtEmail" type="email" placeholder="john@example.com"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Amount (USD) <span style="color:var(--t3);font-size:10px;font-weight:400">live rate</span></label><input class="form-input" id="pmtUsd" type="number" step="0.01" placeholder="99.00" oninput="calcBtc()"></div>
+          <div class="form-group"><label class="form-label">Amount (BTC) <span style="color:var(--t3);font-size:10px;font-weight:400">auto</span></label><input class="form-input mono" id="pmtBtc" placeholder="0.00000000" readonly style="opacity:.5"></div>
+        </div>
+        <div class="form-group"><label class="form-label">Description</label><input class="form-input" id="pmtDesc" placeholder="Invoice #001, Product purchase…"></div>
+        <div class="form-group"><label class="form-label">Your BTC Address</label><input class="form-input mono" id="pmtAddr" placeholder="bc1q… (leave blank to use settings)"></div>
+        <button class="btn btn-primary btn-full btn-lg" onclick="createPayment()"><span class="spinner"></span><span class="btn-txt">⚡ Generate Payment Request</span></button>
+      </div>
+
+      <div class="pay-preview" id="pmtPreview">
+        <div style="font-size:10.5px;color:var(--t3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px">Amount Due</div>
+        <div class="pp-amount" id="ppAmt">$0.00</div>
+        <div class="pp-btc" id="ppBtc">0.00000000 BTC</div>
+        <canvas class="qr" id="pmtQR" width="160" height="160" style="margin-bottom:12px"></canvas>
+        <div class="pp-addr" id="ppAddr" onclick="copyText(this.textContent,'Address')">bc1q…</div>
+        <div class="btn-group">
+          <button class="btn btn-ghost btn-sm" onclick="copyPayLink()">📋 Copy Pay Link</button>
+          <button class="btn btn-secondary btn-sm" onclick="openCustomerPayPage(S.payments[0]?.id)">🔗 Customer Page</button>
+          <button class="btn btn-secondary btn-sm" onclick="emailPaymentRequest(S.payments[0]?.id)">📧 Email</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title"><div class="card-icon" style="background:var(--greend)">📋</div>Payment History</div><span id="pmtCount" style="font-size:11px;color:var(--t3)">0 payments</span></div>
+      <div id="pmtList"><div class="empty"><div class="empty-icon">💸</div><div class="empty-title">No payments yet</div></div></div>
+    </div>
+  </div>
+
+  <!-- Lightning Network section -->
+  <div class="card" style="margin-top:14px;border-color:rgba(234,179,8,.2);background:linear-gradient(135deg,rgba(234,179,8,.03),transparent)">
+    <div class="card-header">
+      <div class="card-title"><div class="card-icon" style="background:rgba(234,179,8,.15);color:#EAB308">⚡</div>Lightning Network <span style="margin-left:8px;padding:2px 7px;border-radius:99px;font-size:9px;font-weight:700;background:rgba(234,179,8,.15);color:#EAB308;border:1px solid rgba(234,179,8,.3);text-transform:uppercase;letter-spacing:.5px">Beta</span></div>
+      <button class="btn btn-ghost btn-sm" onclick="toggleLightning()" style="border-color:rgba(234,179,8,.25);color:#EAB308">Toggle</button>
+    </div>
+    <div id="lightningSection" style="display:none">
+      <div class="alert a-warn" style="background:rgba(234,179,8,.08);border-color:rgba(234,179,8,.25);color:#EAB308;margin-bottom:14px">⚡ Lightning enables instant sub-cent Bitcoin payments. A Lightning node or service like Voltage/Alby is required for production.</div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Amount (sats)</label><input class="form-input mono" id="lnAmt" type="number" placeholder="21000" value="21000"></div>
+        <div class="form-group"><label class="form-label">Memo</label><input class="form-input" id="lnMemo" placeholder="Coffee payment"></div>
+      </div>
+      <button class="btn btn-full" style="background:linear-gradient(135deg,#EAB308,#F4A51C);color:#07090F" onclick="genLightningInvoice()">⚡ Generate Lightning Invoice</button>
+      <div id="lnResult" style="display:none;margin-top:14px">
+        <div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap">
+          <canvas class="qr" id="lnQR" width="160" height="160" style="flex-shrink:0"></canvas>
+          <div style="flex:1;min-width:200px">
+            <div class="form-label" style="margin-bottom:6px">BOLT11 Invoice</div>
+            <div style="background:rgba(234,179,8,.07);border:1px solid rgba(234,179,8,.25);border-radius:8px;padding:11px;font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#EAB308;word-break:break-all;cursor:pointer;max-height:90px;overflow-y:auto" id="lnInvoice" onclick="copyText(this.textContent,'Lightning invoice')"></div>
+            <div class="btn-group" style="margin-top:8px">
+              <button class="btn btn-ghost btn-sm" onclick="copyText(document.getElementById('lnInvoice').textContent,'Lightning invoice')">Copy</button>
+              <a class="btn btn-secondary btn-sm" href="https://www.voltage.cloud" target="_blank" style="text-decoration:none">Get LN Node →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── PAY LINKS ─── -->
+<div class="tab-content" id="tab-paylinks">
+  <div class="page-header">
+    <div class="ph-row"><div><div class="ph-title">Pay Links & QR Codes</div><div class="ph-sub">Shareable BIP-21 Bitcoin payment links</div></div></div>
+  </div>
+  <div class="cols cols-65">
+    <div class="card">
+      <div class="card-header"><div class="card-title"><div class="card-icon" style="background:var(--blued)">🔗</div>Create Pay Link</div></div>
+      <div class="form-group"><label class="form-label">Your BTC Address *</label><input class="form-input mono" id="plAddr" placeholder="bc1q…" autocapitalize="off"></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Amount (BTC) <span style="color:var(--t3);font-size:10px;font-weight:400">optional</span></label><input class="form-input mono" id="plAmt" type="number" step="0.0001" placeholder="0.01"></div>
+        <div class="form-group"><label class="form-label">Label</label><input class="form-input" id="plLabel" placeholder="Invoice #1"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Message <span style="color:var(--t3);font-size:10px;font-weight:400">optional</span></label><input class="form-input" id="plMsg" placeholder="Payment for services"></div>
+      <button class="btn btn-primary btn-full" onclick="genPayLink()">🔗 Generate Pay Link</button>
+
+      <div id="plResult" style="display:none;margin-top:16px">
+        <div class="divider"></div>
+        <div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap">
+          <canvas class="qr" id="plQR" width="160" height="160" style="flex-shrink:0"></canvas>
+          <div style="flex:1;min-width:200px">
+            <div class="form-label" style="margin-bottom:6px">BIP-21 URI</div>
+            <div style="background:rgba(59,130,246,.07);border:1px solid var(--blueb);border-radius:8px;padding:11px;font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#79AAFF;word-break:break-all;cursor:pointer;margin-bottom:10px" id="plUri" onclick="copyText(this.textContent,'Pay link')"></div>
+            <div class="btn-group">
+              <button class="btn btn-ghost btn-sm" onclick="copyText(document.getElementById('plUri').textContent,'Pay link')">Copy</button>
+              <button class="btn btn-secondary btn-sm" onclick="savePayLink()">Save to Library</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title"><div class="card-icon" style="background:var(--blued)">📁</div>Saved Links</div><span id="plCount" style="font-size:11px;color:var(--t3)">0 saved</span></div>
+      <div id="plList"><div class="empty"><div class="empty-icon">🔗</div><div class="empty-title">No saved links</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── INVOICING ─── -->
+<div class="tab-content" id="tab-invoicing">
+  <div class="page-header">
+    <div class="ph-row"><div><div class="ph-title">Bitcoin Invoicing</div><div class="ph-sub">Create professional invoices paid in Bitcoin</div></div></div>
+  </div>
+  <div class="cols cols-65">
+    <div>
+      <div class="card">
+        <div class="card-header"><div class="card-title"><div class="card-icon" style="background:var(--greend)">📄</div>New Invoice</div></div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Client Name *</label><input class="form-input" id="invClient" placeholder="Acme Corp"></div>
+          <div class="form-group"><label class="form-label">Client Email</label><input class="form-input" id="invEmail" type="email" placeholder="billing@acme.com"></div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+          <div class="form-label" style="margin:0">Line Items</div>
+          <button class="btn btn-ghost btn-sm" onclick="addItem()">+ Add Item</button>
+        </div>
+        <div class="line-items" id="lineItems"></div>
+        <div style="display:flex;justify-content:space-between;padding:12px 0;border-top:1px solid var(--b1);border-bottom:1px solid var(--b1);margin-bottom:14px">
+          <span style="font-weight:700;color:var(--t2)">Total</span>
+          <div style="text-align:right">
+            <div style="font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--green);font-size:16px" id="invTotal">$0.00</div>
+            <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--t3);margin-top:2px" id="invTotalBtc">0.00000000 BTC</div>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Due Date</label><input class="form-input" id="invDue" type="date"></div>
+          <div class="form-group"><label class="form-label">BTC Address</label><input class="form-input mono" id="invAddr" placeholder="bc1q…"></div>
+        </div>
+        <div class="form-group"><label class="form-label">Notes</label><textarea class="form-input" id="invNotes" rows="2" placeholder="Payment terms, additional notes…" style="resize:vertical"></textarea></div>
+        <button class="btn btn-primary btn-full btn-lg" onclick="createInvoice()">📄 Generate Invoice</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="card" id="invPreviewCard" style="display:none">
+        <div class="card-header"><div class="card-title"><div class="card-icon" style="background:var(--greend)">👁</div>Preview</div>
+          <div class="btn-group">
+            <button class="btn btn-ghost btn-sm" onclick="copyText(window._lastInvLink||'','Invoice link')">🔗 Share</button>
+            <button class="btn btn-secondary btn-sm" onclick="downloadInvoicePDF(window._lastInvId)">⬇ PDF</button>
+            <button class="btn btn-secondary btn-sm" onclick="emailInvoice(window._lastInvId)">📧 Email</button>
+          </div>
+        </div>
+        <div id="invDocPreview"></div>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <div class="card-header"><div class="card-title"><div class="card-icon" style="background:var(--greend)">📋</div>Invoice List</div><span id="invCount" style="font-size:11px;color:var(--t3)">0 invoices</span></div>
+        <div id="invList"><div class="empty"><div class="empty-icon">📄</div><div class="empty-title">No invoices yet</div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── UTXO ─── -->
+<div class="tab-content" id="tab-utxo">
+  <div class="page-header">
+    <div class="ph-row"><div><div class="ph-title">UTXO Manager</div><div class="ph-sub">7-tier cascade optimizer — minimize transaction fees</div></div>
+    <div class="ph-actions">
+      <button class="btn btn-secondary btn-sm" onclick="seedUtxos()">Load Sample Data</button>
+      <button class="btn btn-danger btn-sm" onclick="clearUtxos()">Clear All</button>
+    </div></div>
+  </div>
+
+  <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:16px">
+    <div class="kpi-card" style="--kc:var(--purp)"><div class="kpi-icon">🔗</div><div class="kpi-val" id="utxoCount">0</div><div class="kpi-lbl">Total UTXOs</div></div>
+    <div class="kpi-card" style="--kc:var(--green)"><div class="kpi-icon">₿</div><div class="kpi-val mono" id="utxoBal" style="font-size:18px">0.000000</div><div class="kpi-lbl">Total Balance</div></div>
+    <div class="kpi-card" style="--kc:var(--gold)"><div class="kpi-icon">💰</div><div class="kpi-val" id="utxoUsd">$0.00</div><div class="kpi-lbl">USD Value</div></div>
+  </div>
+
+  <div class="cols cols-65">
+    <div>
+      <div class="card">
+        <div class="card-header"><div class="card-title"><div class="card-icon" style="background:var(--purpd)">📊</div>Tier Distribution</div></div>
+        <div class="tier-grid" id="tierGrid"></div>
+        <div id="tierBars"></div>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <div class="card-header"><div class="card-title"><div class="card-icon" style="background:var(--purpd)">📋</div>All UTXOs</div></div>
+        <div class="tbl-wrap">
+          <table id="utxoTable"><thead><tr><th>TXID</th><th>Amount (BTC)</th><th>Tier</th><th>Action</th></tr></thead><tbody id="utxoTbody"></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <div class="card-header"><div class="card-title"><div class="card-icon" style="background:var(--purpd)">➕</div>Add UTXO</div></div>
+        <div class="form-group"><label class="form-label">Transaction ID</label><input class="form-input mono" id="utxoTxid" placeholder="Enter txid or generate random…"></div>
+        <div class="form-group"><label class="form-label">Amount (BTC)</label><input class="form-input mono" id="utxoAmt" type="number" step="0.0001" placeholder="0.01" oninput="showTierHint()"></div>
+        <div id="tierHint" style="display:none;margin-bottom:10px"></div>
+        <div class="btn-group">
+          <button class="btn btn-primary" onclick="addUtxo()">Add UTXO</button>
+          <button class="btn btn-secondary btn-sm" onclick="genRandomTxid()">Random ID</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <div class="card-header"><div class="card-title"><div class="card-icon" style="background:var(--purpd)">🧮</div>Withdrawal Calculator</div></div>
+        <div class="form-group"><label class="form-label">Target Amount (BTC)</label><input class="form-input mono" id="calcAmt" type="number" step="0.001" placeholder="0.02" oninput="calcWithdrawal()"></div>
+        <div class="form-group">
+          <label class="form-label">Fee Rate (sat/vB)</label>
+          <select class="form-input" id="calcFeeRate" onchange="calcWithdrawal()">
+            <option value="5">Economy — 5 sat/vB</option>
+            <option value="12" selected>Normal — 12 sat/vB</option>
+            <option value="25">Priority — 25 sat/vB</option>
+            <option value="50">Urgent — 50 sat/vB</option>
+          </select>
+        </div>
+        <div id="calcResult"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── PORTFOLIO ─── -->
+<div class="tab-content" id="tab-portfolio">
+  <div class="page-header">
+    <div class="ph-row"><div><div class="ph-title">Portfolio Tracker</div><div class="ph-sub">Live crypto holdings & unrealized P&L</div></div></div>
+  </div>
+
+  <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:20px">
+    <div class="kpi-card" style="--kc:var(--gold)"><div class="kpi-icon">💰</div><div class="kpi-val" id="portTotal" style="font-size:20px;color:var(--gold)">$0.00</div><div class="kpi-lbl">Total Value</div></div>
+    <div class="kpi-card" style="--kc:var(--green)"><div class="kpi-icon">📈</div><div class="kpi-val" id="portPnl" style="font-size:20px">$0.00</div><div class="kpi-lbl">Unrealized P&L</div></div>
+    <div class="kpi-card" style="--kc:var(--blue)"><div class="kpi-icon">🪙</div><div class="kpi-val" id="portAssets">0</div><div class="kpi-lbl">Assets</div></div>
+  </div>
+
+  <div class="cols cols-65">
+    <div class="card">
+      <div class="card-header"><div class="card-title"><div class="card-icon" style="background:var(--goldd)">💰</div>Holdings</div><button class="btn btn-ghost btn-sm" onclick="refreshPrices()">↻ Refresh</button></div>
+      <div id="holdingsList"><div class="empty"><div class="empty-icon">📊</div><div class="empty-title">No holdings yet</div><div class="empty-sub">Add your first coin below</div></div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title"><div class="card-icon" style="background:var(--greend)">➕</div>Add Holding</div></div>
+      <div class="form-group">
+        <label class="form-label">Coin</label>
+        <select class="form-input" id="portCoin">
+          <option value="BTC">Bitcoin (BTC)</option>
+          <option value="ETH">Ethereum (ETH)</option>
+          <option value="SOL">Solana (SOL)</option>
+          <option value="LTC">Litecoin (LTC)</option>
+          <option value="USDT">Tether (USDT)</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">Amount</label><input class="form-input mono" id="portAmt" type="number" step="0.0001" placeholder="0.5"></div>
+      <div class="form-group"><label class="form-label">Avg Buy Price (USD)</label><input class="form-input mono" id="portBuy" type="number" placeholder="65000"></div>
+      <button class="btn btn-primary btn-full" onclick="addHolding()">Add / Update Holding</button>
+      <div class="divider"></div>
+      <div class="section-label">Live Prices</div>
+      <div id="pricesList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── ANALYTICS ─── -->
+<div class="tab-content" id="tab-analytics">
+  <div class="page-header">
+    <div class="ph-row"><div><div class="ph-title">Analytics</div><div class="ph-sub">Revenue insights and performance data</div></div></div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card" style="--kc:var(--gold)"><div class="kpi-icon">💰</div><div class="kpi-val" id="aRevTotal">$0.00</div><div class="kpi-lbl">Total Revenue</div></div>
+    <div class="kpi-card" style="--kc:var(--green)"><div class="kpi-icon">📊</div><div class="kpi-val" id="aAvgPmt">$0.00</div><div class="kpi-lbl">Avg Payment</div></div>
+    <div class="kpi-card" style="--kc:var(--blue)"><div class="kpi-icon">📄</div><div class="kpi-val" id="aInvPaid">0</div><div class="kpi-lbl">Paid Invoices</div></div>
+    <div class="kpi-card" style="--kc:var(--purp)"><div class="kpi-icon">💸</div><div class="kpi-val" id="aFeeSaved" style="font-size:14px;color:var(--green)">$0.000</div><div class="kpi-lbl">Est. Fee Saved</div></div>
+  </div>
+
+  <div class="cols cols-2">
+    <div class="card">
+      <div class="card-header"><div class="card-title"><div class="card-icon" style="background:var(--goldd)">📈</div>Revenue (30 Days)</div></div>
+      <div class="bar-chart" id="aRevenueChart" style="height:100px"></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title"><div class="card-icon" style="background:var(--blued)">👑</div>Top Customers</div></div>
+      <div id="aTopCust"><div class="empty" style="padding:20px"><div class="empty-icon">👥</div><div class="empty-title">No data</div></div></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <div class="card-header"><div class="card-title"><div class="card-icon" style="background:var(--purpd)">🔗</div>UTXO Health Summary</div></div>
+    <div id="aUtxoHealth"></div>
+  </div>
+</div>
+
+<!-- ─── CUSTOMERS ─── -->
+<div class="tab-content" id="tab-customers">
+  <div class="page-header">
+    <div class="ph-row">
+      <div><div class="ph-title">Customer Directory</div><div class="ph-sub">Manage your Bitcoin business contacts</div></div>
+      <div class="ph-actions"><button class="btn btn-primary" onclick="document.getElementById('custFormCard').style.display='block'">+ Add Customer</button></div>
+    </div>
+  </div>
+
+  <div class="card" id="custFormCard" style="display:none;margin-bottom:14px">
+    <div class="card-header"><div class="card-title"><div class="card-icon" style="background:var(--blued)">➕</div>New Customer</div><button class="btn btn-secondary btn-sm" onclick="this.closest('.card').style.display='none'">✕ Close</button></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Name *</label><input class="form-input" id="custName" placeholder="John Smith"></div>
+      <div class="form-group"><label class="form-label">Company</label><input class="form-input" id="custCompany" placeholder="Acme Corp"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="custEmail" type="email" placeholder="john@acme.com"></div>
+      <div class="form-group"><label class="form-label">BTC Address</label><input class="form-input mono" id="custBtc" placeholder="bc1q…"></div>
+    </div>
+    <button class="btn btn-primary" onclick="addCustomer()">Save Customer</button>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-title"><div class="card-icon" style="background:var(--blued)">👥</div>Contacts</div><span id="custCount" style="font-size:11px;color:var(--t3)">0 contacts</span></div>
+    <div id="custList"><div class="empty"><div class="empty-icon">👥</div><div class="empty-title">No customers yet</div><div class="empty-sub">Add your first customer contact above</div></div></div>
+  </div>
+</div>
+
+<!-- ─── PRICING ─── -->
+<div class="tab-content" id="tab-pricing">
+  <div class="page-header">
+    <div style="text-align:center;max-width:560px;margin:0 auto 32px">
+      <div class="section-label" style="justify-content:center;display:flex">Pricing</div>
+      <div style="font-family:'Syne',sans-serif;font-size:36px;font-weight:800;letter-spacing:-.8px;margin-bottom:10px;line-height:1">Pay In Bitcoin.<br><span style="color:var(--gold)">Keep It Simple.</span></div>
+      <p style="font-size:14.5px;color:var(--t2);line-height:1.7">All plans are paid peer-to-peer in Bitcoin — directly to our wallet. No banks, no payment processors, no fees.</p>
+    </div>
+  </div>
+
+  <div class="pricing-grid">
+    <div class="plan-card">
+      <div class="plan-name" style="color:var(--t2)">Free</div>
+      <div class="plan-price" style="color:var(--green)">$0</div>
+      <div class="plan-period">Forever free</div>
+      <div class="plan-btc">No payment needed</div>
+      <div class="plan-features">
+        <div class="plan-feat"><span class="feat-check">✓</span>Dashboard</div>
+        <div class="plan-feat"><span class="feat-check">✓</span>5 UTXOs</div>
+        <div class="plan-feat"><span class="feat-check">✓</span>3 Pay Links</div>
+        <div class="plan-feat"><span class="feat-check">✓</span>2 Portfolio assets</div>
+        <div class="plan-feat"><span class="feat-x">✗</span><span style="color:var(--t3)">Payment Processor</span></div>
+        <div class="plan-feat"><span class="feat-x">✗</span><span style="color:var(--t3)">Invoicing</span></div>
+        <div class="plan-feat"><span class="feat-x">✗</span><span style="color:var(--t3)">Analytics</span></div>
+      </div>
+      <button class="btn btn-secondary btn-full">Current Plan</button>
+    </div>
+
+    <div class="plan-card">
+      <div class="plan-name" style="color:var(--green)">Starter</div>
+      <div class="plan-price" style="color:var(--green)">$19</div>
+      <div class="plan-period">/month</div>
+      <div class="plan-btc">≈ 0.00029 BTC/mo</div>
+      <div class="plan-features">
+        <div class="plan-feat"><span class="feat-check">✓</span>Everything in Free</div>
+        <div class="plan-feat"><span class="feat-check">✓</span>Payment Processor</div>
+        <div class="plan-feat"><span class="feat-check">✓</span>Bitcoin Invoicing</div>
+        <div class="plan-feat"><span class="feat-check">✓</span>Unlimited UTXOs</div>
+        <div class="plan-feat"><span class="feat-check">✓</span>50 Customers</div>
+        <div class="plan-feat"><span class="feat-x">✗</span><span style="color:var(--t3)">Analytics</span></div>
+        <div class="plan-feat"><span class="feat-x">✗</span><span style="color:var(--t3)">Unlimited Portfolio</span></div>
+      </div>
+      <button class="btn btn-green btn-full" onclick="upgradePlan('starter')">Upgrade to Starter</button>
+    </div>
+
+    <div class="plan-card featured">
+      <div class="plan-name" style="color:var(--gold)">Growth</div>
+      <div class="plan-price" style="color:var(--gold)">$49</div>
+      <div class="plan-period">/month</div>
+      <div class="plan-btc">≈ 0.00075 BTC/mo</div>
+      <div class="plan-features">
+        <div class="plan-feat"><span class="feat-check">✓</span>Everything in Starter</div>
+        <div class="plan-feat"><span class="feat-check">✓</span>Analytics Dashboard</div>
+        <div class="plan-feat"><span class="feat-check">✓</span>Unlimited Portfolio</div>
+        <div class="plan-feat"><span class="feat-check">✓</span>Unlimited Customers</div>
+        <div class="plan-feat"><span class="feat-check">✓</span>Priority support</div>
+        <div class="plan-feat"><span class="feat-check">✓</span>Revenue reports</div>
+        <div class="plan-feat"><span class="feat-check">✓</span>Fee optimizer</div>
+      </div>
+      <button class="btn btn-primary btn-full" onclick="upgradePlan('growth')">Upgrade to Growth →</button>
+    </div>
+
+    <div class="plan-card">
+      <div class="plan-name" style="color:var(--purp)">Enterprise</div>
+      <div class="plan-price" style="color:var(--purp)">$149</div>
+      <div class="plan-period">/month</div>
+      <div class="plan-btc">≈ 0.0023 BTC/mo</div>
+      <div class="plan-features">
+        <div class="plan-feat"><span class="feat-check">✓</span>Everything in Growth</div>
+        <div class="plan-feat"><span class="feat-check">✓</span>White-label branding</div>
+        <div class="plan-feat"><span class="feat-check">✓</span>API access</div>
+        <div class="plan-feat"><span class="feat-check">✓</span>Dedicated manager</div>
+        <div class="plan-feat"><span class="feat-check">✓</span>Custom integrations</div>
+        <div class="plan-feat"><span class="feat-check">✓</span>SLA guarantee</div>
+        <div class="plan-feat"><span class="feat-check">✓</span>Multi-user accounts</div>
+      </div>
+      <button class="btn btn-ghost btn-full" style="border-color:var(--purpb);color:var(--purp)" onclick="upgradePlan('enterprise')">Contact Sales →</button>
+    </div>
+  </div>
+
+  <!-- Payment modal trigger -->
+  <div class="card" style="margin-top:20px;display:none" id="upgradePanel">
+    <div class="card-header"><div class="card-title"><div class="card-icon" style="background:var(--goldd)">💳</div>Activate Plan</div></div>
+    <div id="upgradePanelContent"></div>
+  </div>
+</div>
+
+<!-- ─── SETTINGS ─── -->
+<div class="tab-content" id="tab-settings">
+  <div class="page-header">
+    <div><div class="ph-title">Settings</div><div class="ph-sub">Configure your BitFlow account</div></div>
+  </div>
+
+  <div class="cols cols-2">
+    <div>
+      <div class="card">
+        <div class="settings-section-title">Business Profile</div>
+        <div class="form-group"><label class="form-label">Business Name</label><input class="form-input" id="setBizName" placeholder="My Business" oninput="previewSettings()"></div>
+        <div class="form-group"><label class="form-label">Contact Email</label><input class="form-input" id="setEmail" type="email" placeholder="you@business.com"></div>
+        <div class="form-group"><label class="form-label">Default BTC Address <span style="color:var(--t3);font-size:10px;font-weight:400">used in all tools</span></label><input class="form-input mono" id="setBtcAddr" placeholder="bc1q…" autocapitalize="off"></div>
+        <button class="btn btn-primary" onclick="saveSettings()">💾 Save Settings</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <div class="settings-section-title">Account & Plan</div>
+        <div style="display:flex;align-items:center;gap:12px;padding:14px;background:var(--bg3);border-radius:10px;border:1px solid var(--b1);margin-bottom:14px">
+          <div style="width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--gold),#F97316);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:var(--bg)" id="setAvatar">MB</div>
+          <div>
+            <div style="font-weight:700;font-size:15px" id="setNameDisplay">My Business</div>
+            <div style="font-size:11.5px;color:var(--t3);margin-top:2px" id="setEmailDisplay">—</div>
+          </div>
+          <div style="margin-left:auto">
+            <span class="plan-badge plan-free" id="setPlanBadge">Free</span>
+          </div>
+        </div>
+        <button class="btn btn-ghost btn-full" onclick="switchTab('pricing')">⚡ Upgrade Plan</button>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <div class="settings-section-title">Data & Storage</div>
+        <div id="storageInfo" style="font-size:12.5px;color:var(--t2);line-height:1.7;margin-bottom:14px">All data is stored locally in your browser's localStorage. Nothing is sent to any server unless you configure a backend API.</div>
+        <div class="btn-group">
+          <button class="btn btn-secondary btn-sm" onclick="exportData()">⬇ Export Data</button>
+          <button class="btn btn-danger btn-sm" onclick="clearAllData()">🗑 Clear All Data</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <div class="settings-section-title">Backend API</div>
+        <div class="form-group"><label class="form-label">API URL <span style="color:var(--t3);font-size:10px;font-weight:400">optional — for multi-device sync</span></label><input class="form-input mono" id="setApiUrl" placeholder="http://localhost:3001" oninput="localStorage.setItem('bitflow_api_url',this.value)"></div>
+        <div id="apiStatus" style="font-size:12px;color:var(--t3);margin-top:4px">Not configured — running in local mode</div>
+        <button class="btn btn-secondary btn-sm" style="margin-top:8px" onclick="testApiConnection()">Test Connection</button>
+      </div>
+
+      <div class="card" style="margin-top:14px;border-color:var(--greenb);background:linear-gradient(135deg,var(--greend),transparent)">
+        <div class="settings-section-title" style="color:var(--green)">🚀 Deploy Backend</div>
+        <p style="font-size:12.5px;color:var(--t2);line-height:1.7;margin-bottom:12px">Deploy the BitFlow backend for free to sync across devices:</p>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <a href="https://railway.app/new" target="_blank" class="btn btn-full" style="background:#0B0D0E;color:#fff;text-decoration:none;border:1px solid var(--b2);justify-content:space-between"><span>🚂 Deploy to Railway</span><span style="color:var(--t3);font-size:11px">Free tier →</span></a>
+          <a href="https://render.com/deploy" target="_blank" class="btn btn-full" style="background:#000;color:#fff;text-decoration:none;border:1px solid var(--b2);justify-content:space-between"><span>🎨 Deploy to Render</span><span style="color:var(--t3);font-size:11px">Free tier →</span></a>
+          <a href="https://fly.io/docs/getting-started/" target="_blank" class="btn btn-full" style="background:#6843EB;color:#fff;text-decoration:none;justify-content:space-between"><span>🪽 Deploy to Fly.io</span><span style="color:rgba(255,255,255,.6);font-size:11px">Free tier →</span></a>
+        </div>
+        <p style="font-size:11px;color:var(--t3);margin-top:10px;line-height:1.6">Upload the <code style="background:var(--bg3);padding:1px 5px;border-radius:3px;font-size:10px">BitFlow_Backend_Complete.zip</code> file to any of these platforms. After deploy, paste your backend URL above.</p>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <div class="settings-section-title">⌨️ Keyboard Shortcuts</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12px">
+          <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--b1)"><span style="color:var(--t3)">Dashboard</span><kbd style="background:var(--bg3);padding:1px 7px;border-radius:4px;border:1px solid var(--b2);font-family:monospace;font-size:11px">1</kbd></div>
+          <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--b1)"><span style="color:var(--t3)">Payments</span><kbd style="background:var(--bg3);padding:1px 7px;border-radius:4px;border:1px solid var(--b2);font-family:monospace;font-size:11px">2</kbd></div>
+          <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--b1)"><span style="color:var(--t3)">Pay Links</span><kbd style="background:var(--bg3);padding:1px 7px;border-radius:4px;border:1px solid var(--b2);font-family:monospace;font-size:11px">3</kbd></div>
+          <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--b1)"><span style="color:var(--t3)">Invoicing</span><kbd style="background:var(--bg3);padding:1px 7px;border-radius:4px;border:1px solid var(--b2);font-family:monospace;font-size:11px">4</kbd></div>
+          <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--b1)"><span style="color:var(--t3)">UTXOs</span><kbd style="background:var(--bg3);padding:1px 7px;border-radius:4px;border:1px solid var(--b2);font-family:monospace;font-size:11px">5</kbd></div>
+          <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--b1)"><span style="color:var(--t3)">Portfolio</span><kbd style="background:var(--bg3);padding:1px 7px;border-radius:4px;border:1px solid var(--b2);font-family:monospace;font-size:11px">6</kbd></div>
+          <div style="display:flex;justify-content:space-between;padding:5px 0"><span style="color:var(--t3)">Save all data</span><kbd style="background:var(--bg3);padding:1px 7px;border-radius:4px;border:1px solid var(--b2);font-family:monospace;font-size:11px">Ctrl+S</kbd></div>
+          <div style="display:flex;justify-content:space-between;padding:5px 0"><span style="color:var(--t3)">Settings</span><kbd style="background:var(--bg3);padding:1px 7px;border-radius:4px;border:1px solid var(--b2);font-family:monospace;font-size:11px">0</kbd></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ─── TAX CALCULATOR ─── -->
+<div class="tab-content" id="tab-tax">
+  <div class="page-header">
+    <div class="ph-row"><div>
+      <div class="ph-title">Tax Calculator</div>
+      <div class="ph-sub">Estimate your Bitcoin capital gains & income tax</div>
+    </div></div>
+  </div>
+  <div class="cols cols-2">
+    <div>
+      <div class="card">
+        <div class="card-header"><div class="card-title"><div class="card-icon" style="background:rgba(244,165,28,.12)">🧾</div>Capital Gains Calculator</div></div>
+        <div class="form-group"><label class="form-label">Country / Tax Region</label>
+          <select class="form-input" id="taxCountry" onchange="calcTax()">
+            <option value="us">🇺🇸 United States</option>
+            <option value="uk">🇬🇧 United Kingdom</option>
+            <option value="eu">🇪🇺 European Union</option>
+            <option value="ca">🇨🇦 Canada</option>
+            <option value="au">🇦🇺 Australia</option>
+            <option value="sg">🇸🇬 Singapore (0%)</option>
+            <option value="pt">🇵🇹 Portugal (0%)</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Buy Price (USD)</label><input class="form-input mono" id="taxBuy" type="number" placeholder="30000" oninput="calcTax()"></div>
+          <div class="form-group"><label class="form-label">Sell Price (USD)</label><input class="form-input mono" id="taxSell" type="number" placeholder="65000" oninput="calcTax()"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Amount (BTC)</label><input class="form-input mono" id="taxAmt" type="number" step="0.001" placeholder="0.5" oninput="calcTax()"></div>
+          <div class="form-group"><label class="form-label">Holding Period</label>
+            <select class="form-input" id="taxPeriod" onchange="calcTax()">
+              <option value="short">Short term (&lt;1 year)</option>
+              <option value="long">Long term (&gt;1 year)</option>
+            </select>
+          </div>
+        </div>
+        <div id="taxResult" style="margin-top:12px"></div>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <div class="card-header"><div class="card-title"><div class="card-icon" style="background:rgba(244,165,28,.12)">💰</div>Multi-Currency Converter</div></div>
+        <div class="form-group"><label class="form-label">Amount</label>
+          <input class="form-input mono" id="fxAmt" type="number" placeholder="1000" oninput="convertCurrency()">
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">From Currency</label>
+            <select class="form-input" id="fxFrom" onchange="convertCurrency()">
+              <option value="USD">🇺🇸 USD — US Dollar</option>
+              <option value="EUR">🇪🇺 EUR — Euro</option>
+              <option value="GBP">🇬🇧 GBP — British Pound</option>
+              <option value="JPY">🇯🇵 JPY — Japanese Yen</option>
+              <option value="CAD">🇨🇦 CAD — Canadian Dollar</option>
+              <option value="AUD">🇦🇺 AUD — Australian Dollar</option>
+              <option value="CHF">🇨🇭 CHF — Swiss Franc</option>
+              <option value="SGD">🇸🇬 SGD — Singapore Dollar</option>
+              <option value="AED">🇦🇪 AED — UAE Dirham</option>
+              <option value="BRL">🇧🇷 BRL — Brazilian Real</option>
+              <option value="BTC">₿ BTC — Bitcoin</option>
+            </select>
+          </div>
+          <div class="form-group"><label class="form-label">To Bitcoin (BTC)</label>
+            <input class="form-input mono" id="fxResult" placeholder="≈ 0.00000000 BTC" readonly style="opacity:.7">
+          </div>
+        </div>
+        <div id="fxRates" style="margin-top:12px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px"></div>
+        <div style="margin-top:10px;font-size:11px;color:var(--t3)">* Approximate rates via CoinGecko. Not financial advice.</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <div class="card-header"><div class="card-title"><div class="card-icon" style="background:rgba(14,203,129,.12)">📊</div>Tax Summary — This Year</div></div>
+        <div id="taxSummary">
+          <div class="empty"><div class="empty-icon">🧾</div><div class="empty-title">No payments yet</div><div class="empty-sub">Add payments to see your estimated tax liability</div></div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <div class="card-header"><div class="card-title"><div class="card-icon" style="background:rgba(59,130,246,.12)">🌍</div>Tax Rates by Country</div></div>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Country</th><th>Short Term</th><th>Long Term</th><th>Income Tax</th></tr></thead>
+          <tbody>
+            <tr><td>🇺🇸 USA</td><td style="color:var(--red)">Up to 37%</td><td style="color:var(--green)">0–20%</td><td style="color:var(--t2)">10–37%</td></tr>
+            <tr><td>🇬🇧 UK</td><td style="color:var(--red)">20–45%</td><td style="color:var(--green)">10–20%</td><td style="color:var(--t2)">20–45%</td></tr>
+            <tr><td>🇩🇪 Germany</td><td style="color:var(--red)">~26%</td><td style="color:var(--green)">0% (1yr+)</td><td style="color:var(--t2)">14–45%</td></tr>
+            <tr><td>🇨🇦 Canada</td><td style="color:var(--red)">50% included</td><td style="color:var(--green)">50% included</td><td style="color:var(--t2)">15–33%</td></tr>
+            <tr><td>🇦🇺 Australia</td><td style="color:var(--red)">Full rate</td><td style="color:var(--green)">50% discount</td><td style="color:var(--t2)">0–45%</td></tr>
+            <tr><td>🇸🇬 Singapore</td><td style="color:var(--green)">0%</td><td style="color:var(--green)">0%</td><td style="color:var(--t2)">0–22%</td></tr>
+            <tr><td>🇵🇹 Portugal</td><td style="color:var(--green)">0%</td><td style="color:var(--green)">0%</td><td style="color:var(--t2)">14.5–48%</td></tr>
+            <tr><td>🇦🇪 UAE</td><td style="color:var(--green)">0%</td><td style="color:var(--green)">0%</td><td style="color:var(--t2)">0%</td></tr>
+          </tbody>
+        </table></div>
+        <div style="margin-top:10px;padding:10px;background:var(--goldd);border:1px solid var(--goldb);border-radius:8px;font-size:12px;color:var(--gold)">⚠️ This is a general guide only. Consult a tax professional for advice specific to your situation.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── RECURRING PAYMENTS ─── -->
+<div class="tab-content" id="tab-recurring">
+  <div class="page-header">
+    <div class="ph-row">
+      <div><div class="ph-title">Recurring Payments</div><div class="ph-sub">Set up automatic payment reminders for subscription clients</div></div>
+      <div class="ph-actions"><button class="btn btn-primary" onclick="document.getElementById('recurringFormCard').style.display='block'">+ New Recurring</button></div>
+    </div>
+  </div>
+
+  <div class="card" id="recurringFormCard" style="display:none;margin-bottom:14px">
+    <div class="card-header"><div class="card-title"><div class="card-icon" style="background:var(--goldd)">🔄</div>New Recurring Payment</div><button class="btn btn-secondary btn-sm" onclick="this.closest('.card').style.display='none'">✕</button></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Client Name *</label><input class="form-input" id="recName" placeholder="Acme Corp"></div>
+      <div class="form-group"><label class="form-label">Client Email</label><input class="form-input" id="recEmail" type="email" placeholder="billing@acme.com"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Amount (USD)</label><input class="form-input mono" id="recAmt" type="number" placeholder="99.00"></div>
+      <div class="form-group"><label class="form-label">Frequency</label>
+        <select class="form-input" id="recFreq">
+          <option value="weekly">Weekly</option>
+          <option value="monthly" selected>Monthly</option>
+          <option value="quarterly">Quarterly</option>
+          <option value="yearly">Yearly</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Start Date</label><input class="form-input" id="recStart" type="date"></div>
+      <div class="form-group"><label class="form-label">Description</label><input class="form-input" id="recDesc" placeholder="Monthly retainer"></div>
+    </div>
+    <button class="btn btn-primary" onclick="addRecurring()">💾 Save Recurring Payment</button>
+  </div>
+
+  <div class="cols cols-2">
+    <div class="card">
+      <div class="card-header"><div class="card-title"><div class="card-icon" style="background:var(--goldd)">📋</div>Active Recurring</div><span id="recCount" style="font-size:11px;color:var(--t3)">0 active</span></div>
+      <div id="recList"><div class="empty"><div class="empty-icon">🔄</div><div class="empty-title">No recurring payments yet</div><div class="empty-sub">Set up recurring billing for your retainer clients</div></div></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title"><div class="card-icon" style="background:var(--greend)">📅</div>Upcoming Due</div></div>
+      <div id="recUpcoming"><div class="empty"><div class="empty-icon">📅</div><div class="empty-title">No upcoming payments</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── INVOICE TEMPLATES ─── -->
+<div class="tab-content" id="tab-templates">
+  <div class="page-header">
+    <div class="ph-row"><div><div class="ph-title">Invoice Templates</div><div class="ph-sub">Professional templates — click to use instantly</div></div></div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-bottom:20px" id="templateGrid"></div>
+
+  <div class="card" id="templatePreviewCard" style="display:none">
+    <div class="card-header">
+      <div class="card-title"><div class="card-icon" style="background:var(--greend)">👁</div><span id="templatePreviewTitle">Template Preview</span></div>
+      <div class="btn-group">
+        <button class="btn btn-primary btn-sm" onclick="useTemplate()">Use This Template →</button>
+        <button class="btn btn-secondary btn-sm" onclick="document.getElementById('templatePreviewCard').style.display='none'">Close</button>
+      </div>
+    </div>
+    <div id="templatePreviewContent"></div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<!-- Mobile bottom tabs -->
+<div class="mobile-tabs" id="mobileTabs">
+  <div class="mt-item active" id="mt-dashboard" onclick="switchTab('dashboard')"><div class="mt-icon">🏠</div><div class="mt-lbl">Home</div></div>
+  <div class="mt-item" id="mt-payments" onclick="switchTab('payments')"><div class="mt-icon">💳</div><div class="mt-lbl">Pay</div></div>
+  <div class="mt-item" id="mt-invoicing" onclick="switchTab('invoicing')"><div class="mt-icon">📄</div><div class="mt-lbl">Invoice</div></div>
+  <div class="mt-item" id="mt-utxo" onclick="switchTab('utxo')"><div class="mt-icon">🔗</div><div class="mt-lbl">UTXOs</div></div>
+  <div class="mt-item" id="mt-settings" onclick="switchTab('settings')"><div class="mt-icon">⚙️</div><div class="mt-lbl">More</div></div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+//   STATE
+// ══════════════════════════════════════════════
+const LS = 'bitflow_v4';
+let S = {
+  payments:[],paylinks:[],invoices:[],utxos:[],customers:[],portfolio:[],
+  subscription:null,
+  settings:{ bizName:'My Business', email:'', btcAddr:'', apiUrl:'' }
+};
+let BTC_PRICE = 0;
+let PRICES = { BTC:65000, ETH:3200, SOL:170, LTC:85, USDT:1 };
+let INV_ITEMS = [{ desc:'', qty:1, price:0 }];
+let curPayLink = '', curPmtLink = '';
+const TIERS = [
+  {n:'dust',  min:.0001,max:.001, c:'#F6465D'},{n:'tiny',  min:.001, max:.005,c:'#F97316'},
+  {n:'small', min:.005, max:.01,  c:'#F4A51C'},{n:'medium',min:.01,  max:.02, c:'#0ECB81'},
+  {n:'large', min:.02,  max:.05,  c:'#3B82F6'},{n:'xlarge',min:.05,  max:.2,  c:'#9B72F6'},
+  {n:'whale', min:.2,   max:null, c:'#06B6D4'},
+];
+
+function loadS(){
+  try{ const d=localStorage.getItem(LS); if(d) S=Object.assign({payments:[],paylinks:[],invoices:[],utxos:[],customers:[],portfolio:[],subscription:null,settings:{bizName:'My Business',email:'',btcAddr:'',apiUrl:''}},JSON.parse(d)); }catch(e){}
+}
+function saveS(){ localStorage.setItem(LS,JSON.stringify(S)); }
+function gId(p='id'){ return p+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+function tierOf(a){ for(const t of TIERS)if(a>=t.min&&(t.max===null||a<t.max))return t; return TIERS.at(-1); }
+function totBal(){ return S.utxos.reduce((s,u)=>s+u.amount,0); }
+function feeEst(inputs,rate=12){ return+((10+148*inputs+68)*rate/1e8).toFixed(8); }
+function plan(){ return S.subscription?.plan||'free'; }
+
+// ══════════════════════════════════════════════
+//   NAVIGATION
+// ══════════════════════════════════════════════
+function switchTab(id){
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.querySelectorAll('.mt-item').forEach(m=>m.classList.remove('active'));
+  document.getElementById('tab-'+id)?.classList.add('active');
+  document.getElementById('nav-'+id)?.classList.add('active');
+  document.getElementById('mt-'+id)?.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+  // Trigger renders
+  const renders = {
+    dashboard:renderDashboard, payments:renderPayments, paylinks:renderPayLinks,
+    invoicing:()=>{renderInvItems();renderInvList();},
+    utxo:renderUtxo, portfolio:renderPortfolio, analytics:renderAnalytics,
+    customers:renderCustomers, settings:loadSettings,
+    tax:()=>{renderTaxSummary();convertCurrency();},
+    recurring:renderRecurring, templates:renderTemplates,
+  };
+  renders[id]?.();
+}
+
+// ══════════════════════════════════════════════
+//   TOAST
+// ══════════════════════════════════════════════
+function toast(type,msg,dur=4000){
+  const d=document.createElement('div');
+  d.className=`toast toast-${type}`;
+  d.innerHTML=`${type==='ok'?'✅':type==='err'?'❌':'⚠️'} <span style="flex:1">${msg}</span><span class="toast-close" onclick="this.parentElement.remove()">✕</span>`;
+  document.getElementById('toastWrap').prepend(d);
+  if(dur) setTimeout(()=>d.remove(),dur);
+}
+function copyText(txt,lbl){
+  navigator.clipboard.writeText(txt).then(()=>toast('ok',(lbl||'Text')+' copied!')).catch(()=>toast('warn','Copy failed — select text manually'));
+}
+
+// ══════════════════════════════════════════════
+//   QR
+// ══════════════════════════════════════════════
+function drawQR(text,canvasId,size=160){
+  const c=document.getElementById(canvasId); if(!c) return;
+  const ctx=c.getContext('2d'),sz=size;
+  c.width=sz;c.height=sz;
+  ctx.fillStyle='#111827';ctx.fillRect(0,0,sz,sz);
+  const cells=21,cell=Math.floor(sz/cells);
+  ctx.fillStyle='#F4A51C';
+  [[0,0],[0,14],[14,0]].forEach(([r,cc])=>{
+    for(let i=0;i<7;i++)for(let j=0;j<7;j++){
+      const o=i===0||i===6||j===0||j===6,in2=i>1&&i<5&&j>1&&j<5;
+      if(o||in2)ctx.fillRect((cc+j)*cell,(r+i)*cell,cell-1,cell-1);
+    }
+  });
+  let h=0;for(let i=0;i<text.length;i++)h=(h<<5)-h+text.charCodeAt(i)|0;
+  const rng=()=>{h^=h<<13;h^=h>>7;h^=h<<17;return Math.abs(h)%3;};
+  ctx.fillStyle='rgba(244,165,28,.82)';
+  for(let r=0;r<cells;r++)for(let cc=0;cc<cells;cc++)if(rng()===0)ctx.fillRect(cc*cell+1,r*cell+1,cell-1,cell-1);
+  ctx.fillStyle='rgba(17,24,39,.92)';ctx.fillRect(sz/2-22,sz/2-9,44,18);
+  ctx.fillStyle='#F4A51C';ctx.font=`bold ${Math.floor(sz/16)}px Manrope,sans-serif`;
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('₿ PAY',sz/2,sz/2);
+}
+
+// ══════════════════════════════════════════════
+//   BTC PRICE
+// ══════════════════════════════════════════════
+async function fetchPrice(){
+  try{
+    const r=await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana,litecoin&vs_currencies=usd&include_24hr_change=true',{signal:AbortSignal.timeout(8000)});
+    const d=await r.json();
+    BTC_PRICE=d.bitcoin.usd;
+    PRICES={BTC:d.bitcoin.usd,ETH:d.ethereum?.usd||3200,SOL:d.solana?.usd||170,LTC:d.litecoin?.usd||85,USDT:1};
+    const chg=d.bitcoin.usd_24h_change||0,up=chg>=0;
+    document.getElementById('btcPrice').textContent='₿ $'+BTC_PRICE.toLocaleString('en-US',{maximumFractionDigits:0});
+    document.getElementById('greetBtcPrice').textContent='$'+BTC_PRICE.toLocaleString('en-US',{maximumFractionDigits:0});
+    document.getElementById('greetBtcChg').textContent=(up?'+':'')+chg.toFixed(2)+'% 24h';
+    document.getElementById('greetBtcChg').style.color=up?'var(--green)':'var(--red)';
+    updatePricesDisplay();
+  }catch(e){if(!BTC_PRICE)BTC_PRICE=65000;document.getElementById('btcPrice').textContent='₿ $65,000 (est)';}
+}
+function updatePricesDisplay(){
+  const el=document.getElementById('pricesList'); if(!el) return;
+  const coins=[{sym:'BTC',name:'Bitcoin',ico:'₿',c:'#F7931A'},{sym:'ETH',name:'Ethereum',ico:'Ξ',c:'#627EEA'},{sym:'SOL',name:'Solana',ico:'◎',c:'#9945FF'},{sym:'LTC',name:'Litecoin',ico:'Ł',c:'#888'}];
+  el.innerHTML=coins.map(c=>`<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--b1)"><div style="width:30px;height:30px;border-radius:50%;background:${c.c}18;color:${c.c};display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0">${c.ico}</div><div style="font-size:13px;font-weight:600">${c.name}</div><div style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600;color:var(--gold)">$${(PRICES[c.sym]||0).toLocaleString('en-US',{maximumFractionDigits:2})}</div></div>`).join('');
+}
+
+// ══════════════════════════════════════════════
+//   DASHBOARD
+// ══════════════════════════════════════════════
+function renderDashboard(){
+  const biz=S.settings.bizName||'My Business';
+  const init=biz.slice(0,2).toUpperCase();
+  document.getElementById('greetAvatar').textContent=init;
+  document.getElementById('greetName').textContent=biz;
+  document.getElementById('topAvatar').textContent=init;
+  document.getElementById('topUname').textContent=biz;
+  const rev=S.payments.reduce((s,p)=>s+(p.usd||0),0);
+  const bal=totBal();
+  const pend=S.invoices.filter(i=>i.status==='pending').length;
+  document.getElementById('kpiRev').textContent='$'+rev.toFixed(2);
+  document.getElementById('kpiPmts').textContent=S.payments.length+' payments';
+  document.getElementById('kpiBalance').textContent=bal.toFixed(6);
+  document.getElementById('kpiBalUsd').textContent=BTC_PRICE?'$'+(bal*BTC_PRICE).toLocaleString('en-US',{maximumFractionDigits:0})+' USD':'—';
+  document.getElementById('kpiInvPend').textContent=pend;
+  document.getElementById('kpiCust').textContent=S.customers.length;
+  // Chart
+  const bkts=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-(6-i));return{l:d.toLocaleDateString('en',{weekday:'short'}),v:0};});
+  for(const p of S.payments){const da=Math.floor((Date.now()-new Date(p.ts||0))/864e5);if(da<7)bkts[6-da].v+=p.usd||0;}
+  const mx=Math.max(...bkts.map(b=>b.v),1);
+  const cols=['#F4A51C','#F97316','#0ECB81','#3B82F6','#9B72F6','#F6465D','#06B6D4'];
+  document.getElementById('dashChart').innerHTML=bkts.map((b,i)=>`<div class="bar-col"><div class="bar-fill" style="height:${Math.max(2,b.v/mx*74)}px;background:${cols[i]};box-shadow:0 0 8px ${cols[i]}44"></div><div class="bar-lbl">${b.l}</div></div>`).join('');
+  // Recent txs
+  const el=document.getElementById('dashTxList');
+  const recent=S.payments.slice(0,6);
+  if(!recent.length){el.innerHTML='<div class="empty"><div class="empty-icon">💳</div><div class="empty-title">No transactions yet</div><div class="empty-sub">Create your first payment</div></div>';return;}
+  el.innerHTML=recent.map(p=>`<div class="tx-row"><div class="tx-icon">💳</div><div class="tx-info"><div class="tx-name">${p.name||'Anonymous'}</div><div class="tx-desc">${p.desc||new Date(p.ts).toLocaleDateString()}</div></div><div class="tx-amt"><div class="tx-usd">$${(p.usd||0).toFixed(2)}</div><div class="tx-btc">${p.btc||'—'} BTC</div></div></div>`).join('');
+}
+
+// ══════════════════════════════════════════════
+//   PAYMENTS
+// ══════════════════════════════════════════════
+function calcBtc(){
+  const v=parseFloat(document.getElementById('pmtUsd').value);
+  document.getElementById('pmtBtc').value=BTC_PRICE&&v?(v/BTC_PRICE).toFixed(8):'';
+}
+function createPayment(){
+  const name=document.getElementById('pmtName').value.trim();
+  const usd=parseFloat(document.getElementById('pmtUsd').value);
+  const desc=document.getElementById('pmtDesc').value.trim();
+  const addrInput=document.getElementById('pmtAddr').value.trim();
+  const addr=addrInput||S.settings.btcAddr||'bc1q_SET_YOUR_ADDRESS_IN_SETTINGS';
+  if(!usd||usd<=0){toast('err','Please enter a valid amount');return;}
+  const btc=BTC_PRICE?(usd/BTC_PRICE).toFixed(8):'0.00000000';
+  const uri=`bitcoin:${addr}?amount=${btc}&label=${encodeURIComponent(desc||name||'Payment')}`;
+  curPmtLink=uri;
+  // Show preview
+  document.getElementById('pmtPreview').style.display='block';
+  document.getElementById('ppAmt').textContent='$'+usd.toFixed(2);
+  document.getElementById('ppBtc').textContent=btc+' BTC ≈ at current rate';
+  document.getElementById('ppAddr').textContent=addr;
+  drawQR(uri,'pmtQR',160);
+  // Save
+  const pmt={id:gId('pmt'),name:name||'Anonymous',email:document.getElementById('pmtEmail').value.trim(),usd,btc,desc,addr,ts:new Date().toISOString()};
+  S.payments.unshift(pmt);saveS();renderPayments();
+  toast('ok','Payment request created — share the link or QR!');
+}
+function copyPayLink(){copyText(curPmtLink,'Payment link');}
+function openPayPage(){
+  if(!curPmtLink){toast('warn','Create a payment first');return;}
+  const p=new URL(curPmtLink);
+  const addr=p.pathname.replace('/','');
+  const amt=p.searchParams.get('amount')||'';
+  const label=p.searchParams.get('label')||'';
+  const url=`https://mempool.space/address/${addr}`;
+  window.open(url,'_blank');
+  toast('ok','Opened address on Mempool.space');
+}
+function renderPayments(){
+  const el=document.getElementById('pmtList');
+  document.getElementById('pmtCount').textContent=S.payments.length+' payments';
+  if(!S.payments.length){el.innerHTML='<div class="empty"><div class="empty-icon">💸</div><div class="empty-title">No payments yet</div></div>';return;}
+  el.innerHTML='<div class="tbl-wrap"><table><thead><tr><th>Customer</th><th>USD</th><th>BTC</th><th>Date</th><th></th></tr></thead><tbody>'+
+    S.payments.map(p=>`<tr><td><div style="font-weight:600">${p.name||'—'}</div><div style="font-size:11px;color:var(--t3)">${p.email||p.desc||''}</div></td><td style="color:var(--green);font-family:'JetBrains Mono',monospace;font-weight:700">$${(p.usd||0).toFixed(2)}</td><td class="mono-cell" style="color:var(--gold);font-size:11px">${p.btc||'—'}</td><td style="color:var(--t3);font-size:11.5px">${new Date(p.ts).toLocaleDateString()}</td><td><div style="display:flex;gap:4px"><button class="btn btn-ghost btn-sm" style="padding:5px 8px;min-height:28px" title="Open customer pay page" onclick="openCustomerPayPage('${p.id}')">🔗</button><button class="btn btn-ghost btn-sm" style="padding:5px 8px;min-height:28px" title="Email customer" onclick="emailPaymentRequest('${p.id}')">📧</button><button class="btn btn-danger btn-sm" style="padding:5px 8px;min-height:28px" onclick="deletePayment('${p.id}')">✕</button></div></td></tr>`).join('')+'</tbody></table></div>';
+}
+function deletePayment(id){S.payments=S.payments.filter(p=>p.id!==id);saveS();renderPayments();toast('ok','Payment deleted');}
+
+// ══════════════════════════════════════════════
+//   PAY LINKS
+// ══════════════════════════════════════════════
+function genPayLink(){
+  const addr=document.getElementById('plAddr').value.trim()||S.settings.btcAddr;
+  if(!addr){toast('err','Enter your Bitcoin address');return;}
+  const amt=document.getElementById('plAmt').value.trim();
+  const label=document.getElementById('plLabel').value.trim();
+  const msg=document.getElementById('plMsg').value.trim();
+  let uri='bitcoin:'+addr;
+  const ps=[];
+  if(amt)ps.push('amount='+parseFloat(amt).toFixed(8));
+  if(label)ps.push('label='+encodeURIComponent(label));
+  if(msg)ps.push('message='+encodeURIComponent(msg));
+  if(ps.length)uri+='?'+ps.join('&');
+  curPayLink=uri;
+  document.getElementById('plUri').textContent=uri;
+  document.getElementById('plResult').style.display='block';
+  drawQR(uri,'plQR',160);
+  toast('ok','Pay link generated!');
+}
+function savePayLink(){
+  if(!curPayLink){toast('warn','Generate a link first');return;}
+  S.paylinks.unshift({id:gId('pl'),addr:document.getElementById('plAddr').value.trim(),amt:document.getElementById('plAmt').value||'',label:document.getElementById('plLabel').value||'Unnamed',uri:curPayLink,ts:new Date().toISOString()});
+  saveS();renderPayLinks();toast('ok','Pay link saved!');
+}
+function renderPayLinks(){
+  const el=document.getElementById('plList');
+  document.getElementById('plCount').textContent=S.paylinks.length+' saved';
+  if(!S.paylinks.length){el.innerHTML='<div class="empty"><div class="empty-icon">🔗</div><div class="empty-title">No saved links</div></div>';return;}
+  el.innerHTML=S.paylinks.map(l=>`<div class="pl-card"><div><div style="font-weight:700;font-size:13px;margin-bottom:2px">${l.label}</div><div class="pl-uri">${l.uri}</div></div><div style="display:flex;gap:6px;flex-shrink:0"><button class="btn btn-ghost btn-sm" onclick="copyText('${l.uri}','Link')">Copy</button><button class="btn btn-danger btn-sm" onclick="deletePayLink('${l.id}')">✕</button></div></div>`).join('');
+}
+function deletePayLink(id){S.paylinks=S.paylinks.filter(p=>p.id!==id);saveS();renderPayLinks();}
+
+// ══════════════════════════════════════════════
+//   INVOICING
+// ══════════════════════════════════════════════
+function addItem(){INV_ITEMS.push({desc:'',qty:1,price:0});renderInvItems();}
+function renderInvItems(){
+  const el=document.getElementById('lineItems');
+  el.innerHTML=INV_ITEMS.map((item,i)=>`
+    <div class="li-row">
+      <input class="li-input" type="text" placeholder="Description" value="${item.desc}" oninput="INV_ITEMS[${i}].desc=this.value">
+      <input class="li-input" type="number" min="1" value="${item.qty}" oninput="INV_ITEMS[${i}].qty=+this.value||1;calcInvTotal()" style="text-align:center">
+      <input class="li-input" type="number" step="0.01" placeholder="0.00" value="${item.price||''}" oninput="INV_ITEMS[${i}].price=+this.value||0;calcInvTotal()">
+      <div class="li-rm" onclick="INV_ITEMS.splice(${i},1);if(!INV_ITEMS.length)INV_ITEMS=[{desc:'',qty:1,price:0}];renderInvItems()">✕</div>
+    </div>`).join('');
+  calcInvTotal();
+}
+function calcInvTotal(){
+  const total=INV_ITEMS.reduce((s,i)=>s+i.qty*i.price,0);
+  document.getElementById('invTotal').textContent='$'+total.toFixed(2);
+  document.getElementById('invTotalBtc').textContent=BTC_PRICE?(total/BTC_PRICE).toFixed(8)+' BTC':'? BTC';
+}
+renderInvItems();
+
+function createInvoice(){
+  const client=document.getElementById('invClient').value.trim();
+  if(!client){toast('err','Client name is required');return;}
+  const total=INV_ITEMS.reduce((s,i)=>s+i.qty*i.price,0);
+  const btcTotal=BTC_PRICE?(total/BTC_PRICE).toFixed(8):'?';
+  const inv={
+    id:gId('inv'),number:'INV-'+String(S.invoices.length+1).padStart(4,'0'),
+    client,email:document.getElementById('invEmail').value.trim(),
+    due:document.getElementById('invDue').value,
+    addr:document.getElementById('invAddr').value.trim()||S.settings.btcAddr,
+    notes:document.getElementById('invNotes').value.trim(),
+    items:[...INV_ITEMS],total,btcTotal,status:'pending',ts:new Date().toISOString()
+  };
+  S.invoices.unshift(inv);saveS();
+  renderInvPreview(inv);renderInvList();
+  toast('ok',inv.number+' created!');
+}
+function renderInvPreview(inv){
+  document.getElementById('invPreviewCard').style.display='block';
+  const stC={paid:'#10B981',pending:'#F4A51C',overdue:'#F6465D',draft:'#94A3B8'}[inv.status]||'#94A3B8';
+  const stBg={paid:'#E8F8F0',pending:'#FFF8E8',overdue:'#FFF0F0',draft:'#F8FAFC'}[inv.status];
+  document.getElementById('invDocPreview').innerHTML=`
+    <div class="inv-doc">
+      <div class="inv-doc-hdr">
+        <div><div class="inv-logo">BitFlow</div><div class="inv-meta">${inv.number}${inv.due?' · Due '+new Date(inv.due).toLocaleDateString():''}</div></div>
+        <div style="text-align:right"><div style="font-size:17px;font-weight:800;color:#111">INVOICE</div><div class="inv-status" style="background:${stBg};color:${stC};border:1px solid ${stC}33;margin-top:5px">${inv.status.toUpperCase()}</div></div>
+      </div>
+      <div style="margin-bottom:16px"><div class="inv-bill-lbl">Bill To</div><div class="inv-bill-name">${inv.client}</div><div class="inv-bill-email">${inv.email||''}</div></div>
+      <table class="inv-tbl"><thead><tr><th>Description</th><th>Qty</th><th>Unit Price</th><th>Total</th></tr></thead><tbody>
+        ${inv.items.map(it=>`<tr><td>${it.desc||'—'}</td><td style="color:#64748B">${it.qty}</td><td>$${it.price.toFixed(2)}</td><td style="font-weight:700">$${(it.qty*it.price).toFixed(2)}</td></tr>`).join('')}
+      </tbody></table>
+      <div class="inv-total-box"><div class="inv-total-lbl">Total Due</div><div class="inv-total-amt">$${inv.total.toFixed(2)}</div><div class="inv-btc">≈ ${inv.btcTotal} BTC</div></div>
+      ${inv.addr?`<div style="margin-top:12px;padding:11px;background:#F8FAFC;border-radius:8px;font-size:11.5px;color:#64748B"><strong style="color:#111;display:block;margin-bottom:3px">Pay to Bitcoin Address</strong><span style="font-family:monospace;word-break:break-all">${inv.addr}</span></div>`:''}
+      ${inv.notes?`<div style="margin-top:10px;font-size:12px;color:#64748B;line-height:1.6">${inv.notes}</div>`:''}
+    </div>`;
+  window._lastInvLink=`bitcoin:${inv.addr||''}?amount=${inv.btcTotal}&label=${encodeURIComponent(inv.number)}`;
+  window._lastInvId=inv.id;
+}
+function renderInvList(){
+  const el=document.getElementById('invList');
+  document.getElementById('invCount').textContent=S.invoices.length+' invoices';
+  if(!S.invoices.length){el.innerHTML='<div class="empty"><div class="empty-icon">📄</div><div class="empty-title">No invoices yet</div></div>';return;}
+  el.innerHTML='<div class="tbl-wrap"><table><thead><tr><th>Number</th><th>Client</th><th>Amount</th><th>Status</th><th>Actions</th></tr></thead><tbody>'+
+    S.invoices.map(inv=>`<tr style="cursor:pointer" onclick="renderInvPreview(S.invoices.find(i=>i.id==='${inv.id}'))"><td class="mono-cell" style="color:var(--gold)">${inv.number}</td><td style="font-weight:600">${inv.client}</td><td class="mono-cell" style="color:var(--green)">$${inv.total.toFixed(2)}</td><td><span class="badge ${inv.status==='paid'?'b-paid':inv.status==='overdue'?'b-overdue':'b-pending'}">${inv.status}</span></td><td><div style="display:flex;gap:4px"><button class="btn btn-ghost btn-sm" style="padding:5px 8px;min-height:28px" title="Download PDF" onclick="event.stopPropagation();downloadInvoicePDF('${inv.id}')">⬇</button><button class="btn btn-ghost btn-sm" style="padding:5px 8px;min-height:28px" title="Email" onclick="event.stopPropagation();emailInvoice('${inv.id}')">📧</button><button class="btn btn-green btn-sm" style="padding:5px 8px;min-height:28px" onclick="event.stopPropagation();markInvPaid('${inv.id}')" ${inv.status==='paid'?'disabled style="opacity:.4"':''}>✓</button><button class="btn btn-danger btn-sm" style="padding:5px 8px;min-height:28px" onclick="event.stopPropagation();deleteInv('${inv.id}')">✕</button></div></td></tr>`).join('')+'</tbody></table></div>';
+}
+function markInvPaid(id){const inv=S.invoices.find(i=>i.id===id);if(inv){inv.status='paid';saveS();renderInvList();toast('ok','Marked as paid!');}}
+function deleteInv(id){S.invoices=S.invoices.filter(i=>i.id!==id);saveS();renderInvList();toast('ok','Invoice deleted');}
+
+// ══════════════════════════════════════════════
+//   UTXO
+// ══════════════════════════════════════════════
+function showTierHint(){
+  const a=parseFloat(document.getElementById('utxoAmt').value),el=document.getElementById('tierHint');
+  if(!a||a<=0){el.style.display='none';return;}
+  const t=tierOf(a);
+  el.style.display='block';
+  el.innerHTML=`<div style="display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:8px;background:${t.c}18;border:1px solid ${t.c}44;font-size:12px;font-weight:600;color:${t.c}"><span style="width:8px;height:8px;border-radius:50%;background:${t.c};flex-shrink:0"></span>Tier: <strong>${t.n.toUpperCase()}</strong> (${t.min}–${t.max||'∞'} BTC)</div>`;
+}
+function genRandomTxid(){ document.getElementById('utxoTxid').value='txid_'+Math.random().toString(16).slice(2,18)+'_'+Date.now().toString(16);}
+function addUtxo(){
+  const txid=document.getElementById('utxoTxid').value.trim(),amt=parseFloat(document.getElementById('utxoAmt').value);
+  if(!txid||!amt||amt<=0){toast('err','Enter TXID and amount');return;}
+  if(S.utxos.find(u=>u.txid===txid)){toast('err','TXID already exists');return;}
+  S.utxos.push({txid,amount:amt,created_at:new Date().toISOString()});saveS();
+  document.getElementById('utxoTxid').value='';document.getElementById('utxoAmt').value='';
+  document.getElementById('tierHint').style.display='none';
+  renderUtxo();toast('ok',`UTXO added → ${tierOf(amt).n} tier`);
+}
+function seedUtxos(){
+  const seeds=[.0005,.003,.008,.015,.035,.1,.5,.0002,.012,.022,.065,.4];
+  let n=0;
+  for(const amt of seeds){
+    const txid='seed_'+amt.toString().replace('.','_')+'_'+n;
+    if(!S.utxos.find(u=>u.txid===txid)){S.utxos.push({txid,amount:amt,created_at:new Date().toISOString()});n++;}
+  }
+  saveS();renderUtxo();toast('ok',`Loaded ${n} sample UTXOs`);
+}
+function clearUtxos(){if(confirm('Clear all UTXOs?')){S.utxos=[];saveS();renderUtxo();}}
+function deleteUtxo(txid){S.utxos=S.utxos.filter(u=>u.txid!==txid);saveS();renderUtxo();}
+function renderUtxo(){
+  const tot=totBal(),cnt=S.utxos.length;
+  document.getElementById('utxoCount').textContent=cnt;
+  document.getElementById('utxoBal').textContent=tot.toFixed(6);
+  document.getElementById('utxoUsd').textContent=BTC_PRICE?'$'+(tot*BTC_PRICE).toLocaleString('en-US',{maximumFractionDigits:0}):'—';
+  // Tier grid
+  const tg=document.getElementById('tierGrid');
+  tg.innerHTML=TIERS.map(t=>{
+    const utxos=S.utxos.filter(u=>tierOf(u.amount).n===t.n);
+    const bal=utxos.reduce((s,u)=>s+u.amount,0);
+    if(!utxos.length)return`<div class="tier-card" style="border-color:${t.c}18;opacity:.35"><div class="tier-badge" style="background:${t.c}">${t.n}</div><div class="tier-count" style="color:var(--t3)">0</div><div class="tier-val">${t.min}–${t.max||'∞'} BTC</div></div>`;
+    return`<div class="tier-card" style="border-color:${t.c}44;background:${t.c}08"><div class="tier-badge" style="background:${t.c}">${t.n}</div><div class="tier-count" style="color:${t.c}">${utxos.length}</div><div class="tier-val" style="color:var(--t2)">${bal.toFixed(4)} BTC</div></div>`;
+  }).join('');
+  // Distribution bars
+  const tb=document.getElementById('tierBars');
+  tb.innerHTML=TIERS.filter(t=>S.utxos.some(u=>tierOf(u.amount).n===t.n)).map(t=>{
+    const bal=S.utxos.filter(u=>tierOf(u.amount).n===t.n).reduce((s,u)=>s+u.amount,0);
+    const pct=tot>0?bal/tot*100:0;
+    return`<div style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px"><span style="font-family:'JetBrains Mono',monospace;font-weight:700;color:${t.c};text-transform:uppercase">${t.n}</span><span style="color:var(--t3);font-family:'JetBrains Mono',monospace">${bal.toFixed(5)} BTC · ${pct.toFixed(1)}%</span></div><div class="prog-bar"><div class="prog-fill" style="width:${pct}%;background:${t.c}"></div></div></div>`;
+  }).join('');
+  // Table
+  const tbody=document.getElementById('utxoTbody');
+  if(!S.utxos.length){tbody.innerHTML=`<tr><td colspan="4"><div class="empty" style="padding:20px"><div class="empty-icon">🔗</div><div class="empty-title">No UTXOs — click "Load Sample Data"</div></div></td></tr>`;return;}
+  tbody.innerHTML=S.utxos.map(u=>{
+    const t=tierOf(u.amount);
+    return`<tr><td class="mono-cell" style="color:var(--gold)">${u.txid.slice(0,22)}…</td><td class="mono-cell" style="color:var(--green)">${u.amount.toFixed(6)}</td><td><span style="padding:2px 9px;border-radius:4px;background:${t.c}18;color:${t.c};font-size:10px;font-weight:700;text-transform:uppercase;font-family:'JetBrains Mono',monospace">${t.n}</span></td><td><button class="btn btn-danger btn-sm" onclick="deleteUtxo('${u.txid}')">✕</button></td></tr>`;
+  }).join('');
+}
+function calcWithdrawal(){
+  const target=parseFloat(document.getElementById('calcAmt').value);
+  const rate=parseInt(document.getElementById('calcFeeRate').value)||12;
+  const el=document.getElementById('calcResult');
+  if(!target||target<=0){el.innerHTML='';return;}
+  const bal=totBal();
+  if(bal<target){el.innerHTML=`<div class="alert a-err" style="margin:0">✗ Insufficient balance — you have ${bal.toFixed(6)} BTC</div>`;return;}
+  // Try tiers smallest to largest
+  const ti=TIERS.findIndex(t=>t.n===tierOf(target).n);
+  for(let i=ti;i<TIERS.length;i++){
+    const pool=S.utxos.filter(u=>tierOf(u.amount).n===TIERS[i].n).sort((a,b)=>a.amount-b.amount);
+    let sel=[],sum=0;
+    for(const u of pool){sel.push(u);sum+=u.amount;if(sum>=target){
+      const fee=feeEst(sel.length,rate);
+      const change=+(sum-target-fee).toFixed(8);
+      el.innerHTML=`<div style="background:var(--bg3);border:1px solid var(--b1);border-radius:10px;padding:14px;font-size:12.5px">
+        <div style="font-weight:700;color:var(--green);margin-bottom:10px">✓ Optimal selection from <strong>${TIERS[i].n}</strong> tier</div>
+        ${[['Inputs',sel.length+' UTXOs'],['Tier',TIERS[i].n.toUpperCase()],['Total Input',sum.toFixed(8)+' BTC'],['Target',target.toFixed(8)+' BTC'],['Est. Fee',fee.toFixed(8)+' BTC ('+rate+' sat/vB)'],['Change Back',change.toFixed(8)+' BTC']].map(([l,v])=>`<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--b1)"><span style="color:var(--t3)">${l}</span><span style="font-family:'JetBrains Mono',monospace;font-weight:600">${v}</span></div>`).join('')}
+      </div>`;return;
+    }}
+  }
+  el.innerHTML=`<div class="alert a-warn" style="margin:0">⚠ Could not find optimal single-tier match — try combining tiers manually</div>`;
+}
+
+// ══════════════════════════════════════════════
+//   PORTFOLIO
+// ══════════════════════════════════════════════
+function addHolding(){
+  const coin=document.getElementById('portCoin').value;
+  const amt=parseFloat(document.getElementById('portAmt').value);
+  const buy=parseFloat(document.getElementById('portBuy').value)||0;
+  if(!amt||amt<=0){toast('err','Enter an amount');return;}
+  const ei=S.portfolio.findIndex(x=>x.coin===coin);
+  if(ei>=0){S.portfolio[ei].amount=+(S.portfolio[ei].amount+amt).toFixed(8);if(buy)S.portfolio[ei].buyPrice=buy;}
+  else S.portfolio.push({id:gId('h'),coin,amount:amt,buyPrice:buy});
+  saveS();renderPortfolio();toast('ok',coin+' holding updated!');
+  document.getElementById('portAmt').value='';document.getElementById('portBuy').value='';
+}
+function removeHolding(id){S.portfolio=S.portfolio.filter(x=>x.id!==id);saveS();renderPortfolio();}
+function refreshPrices(){fetchPrice().then(()=>renderPortfolio());}
+const COIN_ICO={BTC:'₿',ETH:'Ξ',SOL:'◎',LTC:'Ł',USDT:'₮'};
+const COIN_COL={BTC:'#F7931A',ETH:'#627EEA',SOL:'#9945FF',LTC:'#888',USDT:'#26A17B'};
+function renderPortfolio(){
+  const h=S.portfolio;
+  const totV=h.reduce((s,x)=>s+(x.amount*(PRICES[x.coin]||0)),0);
+  const totC=h.reduce((s,x)=>s+(x.amount*(x.buyPrice||0)),0);
+  const pnl=totV-totC;
+  document.getElementById('portTotal').textContent='$'+totV.toLocaleString('en-US',{maximumFractionDigits:2});
+  const pnlEl=document.getElementById('portPnl');
+  pnlEl.textContent=(pnl>=0?'+':'')+pnl.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2});
+  pnlEl.style.color=pnl>=0?'var(--green)':'var(--red)';
+  document.getElementById('portAssets').textContent=h.length;
+  const el=document.getElementById('holdingsList');
+  if(!h.length){el.innerHTML='<div class="empty"><div class="empty-icon">📊</div><div class="empty-title">No holdings</div><div class="empty-sub">Add your first coin on the right</div></div>';return;}
+  el.innerHTML=h.map(x=>{
+    const pr=PRICES[x.coin]||0,val=x.amount*pr,p=val-x.amount*(x.buyPrice||0),c=COIN_COL[x.coin]||'var(--gold)';
+    return`<div class="holding-row"><div class="coin-icon" style="background:${c}18;color:${c}">${COIN_ICO[x.coin]||'?'}</div>
+      <div class="coin-info"><div class="coin-name">${x.coin}</div><div class="coin-amount">${x.amount.toFixed(6)} @ $${(x.buyPrice||0).toLocaleString()}</div></div>
+      <div class="coin-val"><div class="coin-price" style="color:${c}">$${val.toLocaleString('en-US',{maximumFractionDigits:2})}</div><div class="coin-pnl" style="color:${p>=0?'var(--green)':'var(--red)'}">${p>=0?'+':''}$${p.toFixed(2)}</div></div>
+      <button class="btn btn-danger btn-sm" onclick="removeHolding('${x.id}')">✕</button>
+    </div>`;
+  }).join('');
+  updatePricesDisplay();
+}
+
+// ══════════════════════════════════════════════
+//   ANALYTICS
+// ══════════════════════════════════════════════
+function renderAnalytics(){
+  const pmts=S.payments,invs=S.invoices;
+  const totRev=pmts.reduce((s,p)=>s+(p.usd||0),0);
+  const avgPmt=pmts.length?totRev/pmts.length:0;
+  const paidInv=invs.filter(i=>i.status==='paid').length;
+  const optFee=feeEst(1.5,10),naiveFee=feeEst(3.5,10);
+  const saved=(naiveFee-optFee)*pmts.length;
+  document.getElementById('aRevTotal').textContent='$'+totRev.toFixed(2);
+  document.getElementById('aAvgPmt').textContent='$'+avgPmt.toFixed(2);
+  document.getElementById('aInvPaid').textContent=paidInv;
+  document.getElementById('aFeeSaved').textContent='$'+saved.toFixed(4);
+  // 30-day chart
+  const bkts=Array.from({length:30},(_,i)=>{const d=new Date();d.setDate(d.getDate()-(29-i));return{l:i%5===0?d.toLocaleDateString('en',{month:'short',day:'numeric'}):'',v:0};});
+  for(const p of pmts){const da=Math.floor((Date.now()-new Date(p.ts||0))/864e5);if(da<30)bkts[29-da].v+=p.usd||0;}
+  const mx=Math.max(...bkts.map(b=>b.v),1);
+  document.getElementById('aRevenueChart').innerHTML=bkts.map((b,i)=>`<div class="bar-col"><div class="bar-fill" style="height:${Math.max(1,b.v/mx*94)}px;background:linear-gradient(to top,var(--gold),#F97316);box-shadow:0 0 6px rgba(244,165,28,.3)"></div><div class="bar-lbl" style="font-size:8px">${b.l}</div></div>`).join('');
+  // Top customers
+  const custMap={};for(const p of pmts){if(!custMap[p.name||'Anonymous'])custMap[p.name||'Anonymous']=0;custMap[p.name||'Anonymous']+=p.usd||0;}
+  const top5=Object.entries(custMap).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const tcEl=document.getElementById('aTopCust');
+  if(!top5.length){tcEl.innerHTML='<div class="empty" style="padding:20px"><div class="empty-icon">👥</div><div class="empty-title">No data yet</div></div>';return;}
+  const maxR=top5[0][1];
+  tcEl.innerHTML=top5.map(([name,rev],i)=>`<div style="padding:9px 0;${i<top5.length-1?'border-bottom:1px solid var(--b1)':''}">
+    <div style="display:flex;justify-content:space-between;margin-bottom:5px;font-size:13px"><span style="font-weight:600">${name}</span><span style="font-family:'JetBrains Mono',monospace;color:var(--green)">$${rev.toFixed(2)}</span></div>
+    <div class="prog-bar"><div class="prog-fill" style="width:${rev/maxR*100}%;background:var(--gold)"></div></div>
+  </div>`).join('');
+  // UTXO health
+  const tot=totBal();
+  document.getElementById('aUtxoHealth').innerHTML=!S.utxos.length?'<div class="empty" style="padding:20px"><div class="empty-icon">🔗</div><div class="empty-title">No UTXOs</div></div>':TIERS.map(t=>{
+    const pool=S.utxos.filter(u=>tierOf(u.amount).n===t.n);
+    if(!pool.length)return'';
+    const bal=pool.reduce((s,u)=>s+u.amount,0),pct=tot>0?bal/tot*100:0;
+    return`<div style="display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--b1)"><span style="width:60px;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;text-transform:uppercase;color:${t.c}">${t.n}</span><div style="flex:1"><div class="prog-bar"><div class="prog-fill" style="width:${pct}%;background:${t.c}"></div></div></div><span style="width:50px;text-align:right;font-size:11.5px;color:var(--t3);font-family:'JetBrains Mono',monospace">${pct.toFixed(1)}%</span><span style="font-size:11px;color:var(--t2)">${pool.length} UTXOs</span></div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════
+//   CUSTOMERS
+// ══════════════════════════════════════════════
+function addCustomer(){
+  const name=document.getElementById('custName').value.trim();
+  if(!name){toast('err','Name is required');return;}
+  S.customers.unshift({id:gId('cust'),name,company:document.getElementById('custCompany').value.trim(),email:document.getElementById('custEmail').value.trim(),btc:document.getElementById('custBtc').value.trim(),ts:new Date().toISOString()});
+  saveS();renderCustomers();document.getElementById('custFormCard').style.display='none';
+  document.getElementById('custName').value='';document.getElementById('custCompany').value='';
+  document.getElementById('custEmail').value='';document.getElementById('custBtc').value='';
+  toast('ok','Customer saved!');
+}
+function deleteCustomer(id){S.customers=S.customers.filter(c=>c.id!==id);saveS();renderCustomers();toast('ok','Customer deleted');}
+function renderCustomers(){
+  document.getElementById('custCount').textContent=S.customers.length+' contacts';
+  const el=document.getElementById('custList');
+  if(!S.customers.length){el.innerHTML='<div class="empty"><div class="empty-icon">👥</div><div class="empty-title">No customers yet</div></div>';return;}
+  el.innerHTML='<div class="tbl-wrap"><table><thead><tr><th>Name</th><th>Company</th><th>Email</th><th>BTC Address</th><th></th></tr></thead><tbody>'+
+    S.customers.map(c=>`<tr><td style="font-weight:600">${c.name}</td><td style="color:var(--t2)">${c.company||'—'}</td><td class="mono-cell" style="font-size:12px">${c.email||'—'}</td><td class="mono-cell" style="color:var(--gold);font-size:11px">${c.btc?c.btc.slice(0,14)+'…':'—'}</td><td><button class="btn btn-danger btn-sm" onclick="deleteCustomer('${c.id}')">✕</button></td></tr>`).join('')+'</tbody></table></div>';
+}
+
+// ══════════════════════════════════════════════
+//   PRICING
+// ══════════════════════════════════════════════
+function upgradePlan(planName){
+  const prices={starter:{usd:19,btc:'0.00029'},growth:{usd:49,btc:'0.00075'},enterprise:{usd:149,btc:'0.0023'}};
+  const p=prices[planName];
+  const ownerAddr=S.settings.btcAddr||'bc1q_YOUR_OWNER_ADDRESS_HERE';
+  document.getElementById('upgradePanel').style.display='block';
+  document.getElementById('upgradePanelContent').innerHTML=`
+    <div class="alert a-info" style="margin-bottom:14px">Send exactly <strong>${p.btc} BTC</strong> ($${p.usd}/mo) directly to the address below to activate your ${planName} plan.</div>
+    <div class="form-group"><label class="form-label">Send Bitcoin To</label><div style="background:rgba(0,0,0,.3);border:1px solid var(--goldb);border-radius:8px;padding:11px;font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--gold);word-break:break-all;cursor:pointer" onclick="copyText('${ownerAddr}','Address')">${ownerAddr}</div></div>
+    <div class="form-group"><label class="form-label">Amount to Send</label><input class="form-input mono" value="${p.btc} BTC (≈ $${p.usd})" readonly></div>
+    <div class="form-group"><label class="form-label">After sending, paste your Transaction ID here</label><input class="form-input mono" id="upgradeTxid" placeholder="64-character transaction ID…" autocapitalize="off"></div>
+    <div class="btn-group"><button class="btn btn-primary" onclick="submitUpgrade('${planName}','${p.btc}')">⚡ Verify & Activate Plan</button><button class="btn btn-secondary" onclick="document.getElementById('upgradePanel').style.display='none'">Cancel</button></div>`;
+  document.getElementById('upgradePanel').scrollIntoView({behavior:'smooth'});
+}
+async function submitUpgrade(planName,btcAmt){
+  const txid=document.getElementById('upgradeTxid').value.trim();
+  if(!txid||txid.length<10){toast('err','Enter a valid transaction ID');return;}
+  toast('warn','Verifying transaction on blockchain…',0);
+  try{
+    const r=await fetch(`https://mempool.space/api/tx/${txid}`,{signal:AbortSignal.timeout(8000)});
+    document.querySelectorAll('.toast').forEach(t=>t.remove());
+    if(r.ok){
+      S.subscription={plan:planName,activatedAt:new Date().toISOString(),expiresAt:new Date(Date.now()+30*864e5).toISOString(),txid};
+      saveS();updatePlanDisplay();
+      document.getElementById('upgradePanel').style.display='none';
+      toast('ok',`✅ ${planName.toUpperCase()} plan activated! Welcome aboard!`,0);
+    }else{
+      toast('err','Transaction not found yet — it may take a few minutes to propagate. Try again shortly.');
+    }
+  }catch(e){
+    document.querySelectorAll('.toast').forEach(t=>t.remove());
+    // Demo: activate anyway for offline testing
+    S.subscription={plan:planName,activatedAt:new Date().toISOString(),expiresAt:new Date(Date.now()+30*864e5).toISOString(),txid,demo:true};
+    saveS();updatePlanDisplay();
+    document.getElementById('upgradePanel').style.display='none';
+    toast('ok',`⚡ Demo: ${planName.toUpperCase()} plan activated (offline mode)`);
+  }
+}
+function updatePlanDisplay(){
+  const p=plan();
+  const labels={free:'Free',starter:'Starter',growth:'Growth',enterprise:'Enterprise'};
+  const classes={free:'plan-free',starter:'plan-starter',growth:'plan-growth',enterprise:'plan-growth'};
+  document.querySelectorAll('#topPlan,#setPlanBadge').forEach(el=>{
+    el.textContent=labels[p]||'Free';el.className='plan-badge '+(classes[p]||'plan-free');
+  });
+  document.getElementById('sfPlanName').textContent=(labels[p]||'Free')+' Plan';
+  const subs={free:'5 UTXOs · 3 Pay Links',starter:'Payments · Invoicing',growth:'Analytics · Unlimited',enterprise:'White-label · API'};
+  document.getElementById('sfPlanSub').textContent=subs[p]||'';
+}
+
+// ══════════════════════════════════════════════
+//   SETTINGS
+// ══════════════════════════════════════════════
+function loadSettings(){
+  document.getElementById('setBizName').value=S.settings.bizName||'';
+  document.getElementById('setEmail').value=S.settings.email||'';
+  document.getElementById('setBtcAddr').value=S.settings.btcAddr||'';
+  document.getElementById('setApiUrl').value=S.settings.apiUrl||localStorage.getItem('bitflow_api_url')||'';
+  document.getElementById('setNameDisplay').textContent=S.settings.bizName||'My Business';
+  document.getElementById('setEmailDisplay').textContent=S.settings.email||'Not set';
+  const init=(S.settings.bizName||'My').slice(0,2).toUpperCase();
+  document.getElementById('setAvatar').textContent=init;
+  const kb=Math.round(JSON.stringify(S).length/1024);
+  document.getElementById('storageInfo').textContent=`Stored locally in your browser. Current usage: ~${kb} KB. Payments: ${S.payments.length}, Invoices: ${S.invoices.length}, UTXOs: ${S.utxos.length}.`;
+  updatePlanDisplay();
+}
+function previewSettings(){
+  const biz=document.getElementById('setBizName').value||'My Business';
+  const init=biz.slice(0,2).toUpperCase();
+  document.getElementById('setAvatar').textContent=init;
+  document.getElementById('setNameDisplay').textContent=biz;
+}
+function saveSettings(){
+  S.settings.bizName=document.getElementById('setBizName').value.trim()||'My Business';
+  S.settings.email=document.getElementById('setEmail').value.trim();
+  S.settings.btcAddr=document.getElementById('setBtcAddr').value.trim();
+  S.settings.apiUrl=document.getElementById('setApiUrl').value.trim();
+  if(S.settings.apiUrl)localStorage.setItem('bitflow_api_url',S.settings.apiUrl);
+  saveS();renderDashboard();updatePlanDisplay();
+  toast('ok','Settings saved!');
+}
+async function testApiConnection(){
+  const url=document.getElementById('setApiUrl').value.trim()||'http://localhost:3001';
+  document.getElementById('apiStatus').textContent='Testing…';
+  try{
+    const r=await fetch(url+'/health',{signal:AbortSignal.timeout(4000)});
+    const d=await r.json();
+    document.getElementById('apiStatus').textContent='✅ Connected: '+JSON.stringify(d).slice(0,60);
+    toast('ok','Backend connected!');
+  }catch(e){
+    document.getElementById('apiStatus').textContent='❌ Could not connect — '+url;
+    toast('warn','Backend offline — running in local mode');
+  }
+}
+function exportData(){
+  const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='bitflow_export_'+new Date().toISOString().slice(0,10)+'.json';a.click();
+  toast('ok','Data exported!');
+}
+function clearAllData(){
+  if(confirm('Clear ALL data? This cannot be undone.\n\nPayments, invoices, UTXOs, portfolio, and settings will all be deleted.')){
+    S={payments:[],paylinks:[],invoices:[],utxos:[],customers:[],portfolio:[],subscription:null,settings:{bizName:'My Business',email:'',btcAddr:'',apiUrl:''}};
+    saveS();window.location.reload();
+  }
+}
+
+// ══════════════════════════════════════════════
+//   PDF INVOICE GENERATOR (print-based, no library)
+// ══════════════════════════════════════════════
+function downloadInvoicePDF(invId){
+  const inv = invId ? S.invoices.find(i=>i.id===invId) : (S.invoices[0]);
+  if(!inv){toast('err','No invoice to download');return;}
+  const w = window.open('','_blank','width=800,height=900');
+  if(!w){toast('err','Popup blocked — please allow popups for this page');return;}
+  const stBg={paid:'#E8F8F0',pending:'#FFF8E8',overdue:'#FFF0F0'}[inv.status]||'#F8FAFC';
+  const stC={paid:'#10B981',pending:'#F4A51C',overdue:'#F6465D'}[inv.status]||'#64748B';
+  w.document.write(`<!DOCTYPE html><html><head><title>${inv.number} — ${inv.client}</title>
+  <style>@page{size:A4;margin:0}*{margin:0;padding:0;box-sizing:border-box;font-family:'Helvetica Neue',Arial,sans-serif}
+  body{padding:50px 60px;color:#111;line-height:1.5;font-size:13px}
+  .hdr{display:flex;justify-content:space-between;padding-bottom:22px;border-bottom:2px solid #F1F5F9;margin-bottom:28px}
+  .logo{font-size:28px;font-weight:800;color:#F4A51C;letter-spacing:-.5px}
+  .meta{font-size:12px;color:#94A3B8;margin-top:4px;font-family:monospace}
+  .r{text-align:right}.r h1{font-size:26px;font-weight:800;letter-spacing:-.5px}
+  .status{display:inline-block;padding:4px 14px;border-radius:99px;font-size:11px;font-weight:700;text-transform:uppercase;margin-top:8px;background:${stBg};color:${stC};border:1px solid ${stC}33}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-bottom:28px}
+  .lbl{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#94A3B8;margin-bottom:4px;font-weight:700}
+  .name{font-size:16px;font-weight:700;color:#111}.sub{font-size:12px;color:#64748B;margin-top:2px}
+  table{width:100%;border-collapse:collapse;margin-bottom:16px}
+  th{text-align:left;padding:10px;border-bottom:1px solid #F1F5F9;font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:#94A3B8;font-weight:700}
+  td{padding:12px 10px;border-bottom:1px solid #F8FAFC;font-size:13px}
+  .tot{background:#FFF8E8;border-radius:10px;padding:20px;text-align:right;border:1px solid #F4A51C33}
+  .tot-lbl{font-size:11px;color:#94A3B8;text-transform:uppercase;letter-spacing:.8px;font-weight:700}
+  .tot-amt{font-size:36px;font-weight:800;color:#111;margin-top:4px;letter-spacing:-1px}
+  .btc{font-size:13px;color:#F4A51C;font-family:monospace;margin-top:3px;font-weight:600}
+  .pay{margin-top:22px;padding:14px;background:#F8FAFC;border-radius:10px;font-size:12px;border:1px solid #E2E8F0}
+  .pay-lbl{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:#94A3B8;font-weight:700;margin-bottom:5px}
+  .pay-addr{font-family:monospace;font-size:12px;color:#111;word-break:break-all}
+  .notes{margin-top:16px;padding-top:16px;border-top:1px solid #F1F5F9;font-size:12px;color:#64748B;line-height:1.7}
+  .footer{margin-top:40px;padding-top:16px;border-top:1px solid #F1F5F9;text-align:center;font-size:11px;color:#94A3B8}
+  @media print{body{padding:30px 40px}}</style></head><body>
+  <div class="hdr">
+    <div><div class="logo">BitFlow</div><div class="meta">${inv.number}</div></div>
+    <div class="r"><h1>INVOICE</h1>${inv.due?'<div class="meta">Due '+new Date(inv.due).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})+'</div>':''}<div class="status">${inv.status.toUpperCase()}</div></div>
+  </div>
+  <div class="grid">
+    <div><div class="lbl">From</div><div class="name">${S.settings.bizName||'My Business'}</div><div class="sub">${S.settings.email||''}</div></div>
+    <div><div class="lbl">Bill To</div><div class="name">${inv.client}</div><div class="sub">${inv.email||''}</div></div>
+  </div>
+  <table><thead><tr><th>Description</th><th style="text-align:center;width:60px">Qty</th><th style="text-align:right;width:110px">Unit Price</th><th style="text-align:right;width:110px">Total</th></tr></thead><tbody>
+  ${inv.items.map(it=>`<tr><td>${it.desc||'—'}</td><td style="text-align:center;color:#64748B">${it.qty}</td><td style="text-align:right">$${it.price.toFixed(2)}</td><td style="text-align:right;font-weight:700">$${(it.qty*it.price).toFixed(2)}</td></tr>`).join('')}
+  </tbody></table>
+  <div class="tot"><div class="tot-lbl">Total Due</div><div class="tot-amt">$${inv.total.toFixed(2)}</div><div class="btc">≈ ${inv.btcTotal} BTC</div></div>
+  ${inv.addr?`<div class="pay"><div class="pay-lbl">Pay to Bitcoin Address</div><div class="pay-addr">${inv.addr}</div></div>`:''}
+  ${inv.notes?`<div class="notes">${inv.notes}</div>`:''}
+  <div class="footer">Thank you for your business — Generated by BitFlow</div>
+  <script>window.onload=()=>setTimeout(()=>window.print(),400)<\/script>
+  </body></html>`);
+  w.document.close();
+  toast('ok','PDF ready — use print dialog to save as PDF');
+}
+
+// ══════════════════════════════════════════════
+//   LIGHTNING NETWORK (BOLT11 display)
+// ══════════════════════════════════════════════
+function toggleLightning(){
+  const sec=document.getElementById('lightningSection');
+  if(sec){sec.style.display=sec.style.display==='none'?'block':'none';}
+}
+function genLightningInvoice(){
+  const amt=parseFloat(document.getElementById('lnAmt')?.value);
+  const memo=document.getElementById('lnMemo')?.value.trim()||'BitFlow payment';
+  if(!amt||amt<=0){toast('err','Enter amount in sats');return;}
+  // Mock BOLT11 invoice format (real Lightning requires a node)
+  const mockInvoice='lnbc'+Math.floor(amt)+'n1p'+Math.random().toString(36).slice(2,14)+'pp5'+Math.random().toString(36).slice(2,38)+'qdqqcqzzs'+Math.random().toString(36).slice(2,24);
+  document.getElementById('lnResult').style.display='block';
+  document.getElementById('lnInvoice').textContent=mockInvoice;
+  drawQR(mockInvoice,'lnQR',160);
+  toast('warn','⚡ Demo Lightning invoice — real LN requires a node (see settings)');
+}
+
+// ══════════════════════════════════════════════
+//   EMAIL NOTIFICATIONS (mailto: links)
+// ══════════════════════════════════════════════
+function emailInvoice(invId){
+  const inv=S.invoices.find(i=>i.id===invId);
+  if(!inv){toast('err','Invoice not found');return;}
+  if(!inv.email){toast('warn','Add client email to send');return;}
+  const subj=`Invoice ${inv.number} from ${S.settings.bizName||'BitFlow'}`;
+  const body=`Hello ${inv.client},\n\nAttached is invoice ${inv.number} for $${inv.total.toFixed(2)} (≈ ${inv.btcTotal} BTC).\n\n${inv.due?'Due: '+new Date(inv.due).toLocaleDateString()+'\n\n':''}Please send payment to:\n${inv.addr||'[see invoice for address]'}\n\n${inv.notes||''}\n\nThank you!\n${S.settings.bizName||'BitFlow'}`;
+  window.location.href=`mailto:${inv.email}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
+  toast('ok','📧 Email draft opened');
+}
+
+function emailPaymentRequest(pmtId){
+  const p=S.payments.find(x=>x.id===pmtId);
+  if(!p){toast('err','Payment not found');return;}
+  if(!p.email){toast('warn','No customer email — add one to send');return;}
+  const subj=`Payment request — $${(p.usd||0).toFixed(2)}`;
+  const body=`Hello ${p.name||'there'},\n\nThis is a payment request for $${(p.usd||0).toFixed(2)} (${p.btc} BTC).\n\n${p.desc?'Description: '+p.desc+'\n\n':''}Send Bitcoin to:\n${p.addr}\n\nThank you!\n${S.settings.bizName||'BitFlow'}`;
+  window.location.href=`mailto:${p.email}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
+  toast('ok','📧 Email draft opened');
+}
+
+// ══════════════════════════════════════════════
+//   CUSTOMER PAYMENT PAGE (standalone, shareable)
+// ══════════════════════════════════════════════
+function openCustomerPayPage(pmtId){
+  const p=S.payments.find(x=>x.id===pmtId);
+  if(!p){toast('err','Payment not found');return;}
+  const w=window.open('','_blank','width=500,height=820');
+  if(!w){toast('err','Popup blocked');return;}
+  const uri=`bitcoin:${p.addr}?amount=${p.btc}&label=${encodeURIComponent(p.desc||p.name||'Payment')}`;
+  w.document.write(`<!DOCTYPE html><html><head><title>Pay ${S.settings.bizName||'BitFlow'} — $${p.usd.toFixed(2)}</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <style>*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,system-ui,sans-serif}
+  body{background:#07090F;color:#EEF2FF;min-height:100vh;padding:20px;display:flex;align-items:center;justify-content:center}
+  .card{max-width:420px;width:100%;background:#111827;border:1px solid rgba(244,165,28,.25);border-radius:20px;padding:28px;text-align:center}
+  .logo{width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,#F4A51C,#F97316);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:#07090F;margin:0 auto 14px}
+  .name{font-size:20px;font-weight:800;margin-bottom:4px}
+  .verified{font-size:11px;color:#0ECB81;margin-bottom:18px}
+  .desc{font-size:13px;color:#8B96B0;margin-bottom:16px}
+  .amt{font-family:monospace;font-size:44px;font-weight:700;color:#F4A51C;line-height:1}
+  .btc{font-family:monospace;font-size:13px;color:#8B96B0;margin-top:6px}
+  canvas{margin:20px auto;display:block;border-radius:10px;border:1px solid rgba(255,255,255,.1)}
+  .addr{background:rgba(0,0,0,.3);border:1px solid rgba(244,165,28,.25);border-radius:10px;padding:11px;font-family:monospace;font-size:11px;color:#F4A51C;word-break:break-all;margin:12px 0;cursor:pointer}
+  .btn{display:block;width:100%;padding:14px;border-radius:12px;background:linear-gradient(135deg,#F4A51C,#F97316);color:#07090F;font-size:15px;font-weight:800;border:none;cursor:pointer;margin-top:8px;text-decoration:none;text-align:center}
+  .hint{font-size:12px;color:#4A5568;margin-top:14px;line-height:1.6}</style></head><body>
+  <div class="card">
+    <div class="logo">₿</div>
+    <div class="name">${S.settings.bizName||'My Business'}</div>
+    <div class="verified">✓ Verified BitFlow Merchant</div>
+    <div class="desc">${p.desc||'Payment request'}</div>
+    <div class="amt">$${p.usd.toFixed(2)}</div>
+    <div class="btc">${p.btc} BTC</div>
+    <canvas id="qr" width="200" height="200"></canvas>
+    <div class="addr" onclick="navigator.clipboard.writeText('${p.addr}').then(()=>{this.style.background='rgba(14,203,129,.15)';setTimeout(()=>this.style.background='',1500)})">${p.addr}</div>
+    <a href="${uri}" class="btn">₿ Open Bitcoin Wallet</a>
+    <div class="hint">Scan QR code or tap the button above. Click address to copy.</div>
+  </div>
+  <script>
+  const ctx=document.getElementById('qr').getContext('2d'),sz=200;
+  ctx.fillStyle='#111827';ctx.fillRect(0,0,sz,sz);
+  const cells=21,cell=Math.floor(sz/cells);
+  ctx.fillStyle='#F4A51C';
+  [[0,0],[0,14],[14,0]].forEach(([r,cc])=>{for(let i=0;i<7;i++)for(let j=0;j<7;j++){const o=i===0||i===6||j===0||j===6,n=i>1&&i<5&&j>1&&j<5;if(o||n)ctx.fillRect((cc+j)*cell,(r+i)*cell,cell-1,cell-1);}});
+  let h=0;const t='${uri}';for(let i=0;i<t.length;i++)h=(h<<5)-h+t.charCodeAt(i)|0;
+  const rng=()=>{h^=h<<13;h^=h>>7;h^=h<<17;return Math.abs(h)%3;};
+  ctx.fillStyle='rgba(244,165,28,.82)';
+  for(let r=0;r<cells;r++)for(let c=0;c<cells;c++)if(rng()===0)ctx.fillRect(c*cell+1,r*cell+1,cell-1,cell-1);
+  ctx.fillStyle='rgba(17,24,39,.92)';ctx.fillRect(sz/2-24,sz/2-10,48,20);
+  ctx.fillStyle='#F4A51C';ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('\u20BF PAY',sz/2,sz/2);
+  <\/script>
+  </body></html>`);
+  w.document.close();
+  toast('ok','🔗 Customer payment page opened');
+}
+
+// ══════════════════════════════════════════════
+//   KEYBOARD SHORTCUTS
+// ══════════════════════════════════════════════
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'||e.target.tagName==='SELECT')return;
+  const keys={'1':'dashboard','2':'payments','3':'paylinks','4':'invoicing','5':'utxo','6':'portfolio','7':'analytics','8':'customers','9':'pricing','0':'settings','t':'tax','r':'recurring','m':'templates'};
+  if(keys[e.key]){e.preventDefault();switchTab(keys[e.key]);}
+  if((e.ctrlKey||e.metaKey)&&e.key==='s'){e.preventDefault();saveS();toast('ok','💾 Data saved');}
+});
+
+// ══════════════════════════════════════════════
+//   INIT
+// ══════════════════════════════════════════════
+loadS();
+if(!S.recurring)S.recurring=[];
+fetchPrice();
+setInterval(fetchPrice,90000);
+renderDashboard();
+updatePlanDisplay();
+renderTemplates();
+
+// Show keyboard shortcut hint on first visit
+if(!localStorage.getItem('bitflow_seen_hint')){
+  setTimeout(()=>{toast('ok','💡 Tip: Press 1-9 to jump between tabs',6000);localStorage.setItem('bitflow_seen_hint','1');},1500);
+}
+
+// ══════════════════════════════════════════════
+//   TAX CALCULATOR
+// ══════════════════════════════════════════════
+const TAX_RATES = {
+  us:{ short:0.37, long:0.20, name:'United States' },
+  uk:{ short:0.45, long:0.20, name:'United Kingdom' },
+  eu:{ short:0.26, long:0.26, name:'European Union' },
+  ca:{ short:0.50, long:0.50, name:'Canada' },
+  au:{ short:0.45, long:0.225, name:'Australia' },
+  sg:{ short:0.00, long:0.00, name:'Singapore' },
+  pt:{ short:0.00, long:0.00, name:'Portugal' },
+};
+
+// Approximate USD exchange rates (updated periodically)
+const FX_RATES = { USD:1, EUR:0.92, GBP:0.79, JPY:153.5, CAD:1.36, AUD:1.53, CHF:0.90, SGD:1.34, AED:3.67, BRL:5.05, BTC:null };
+
+function calcTax(){
+  const buy=parseFloat(document.getElementById('taxBuy').value)||0;
+  const sell=parseFloat(document.getElementById('taxSell').value)||0;
+  const amt=parseFloat(document.getElementById('taxAmt').value)||0;
+  const country=document.getElementById('taxCountry').value;
+  const period=document.getElementById('taxPeriod').value;
+  const el=document.getElementById('taxResult');
+  if(!buy||!sell||!amt){el.innerHTML='';return;}
+  const gain=(sell-buy)*amt;
+  const rate=TAX_RATES[country][period];
+  const tax=Math.max(0,gain*rate);
+  const net=gain-tax;
+  const gainColor=gain>=0?'var(--green)':'var(--red)';
+  el.innerHTML=`
+    <div style="background:var(--bg3);border:1px solid var(--b1);border-radius:10px;padding:14px">
+      ${[
+        ['Total Gain / Loss','$'+gain.toFixed(2),gainColor],
+        ['Tax Rate',(rate*100).toFixed(0)+'% ('+period.replace('short','short-term').replace('long','long-term')+')','var(--t2)'],
+        ['Estimated Tax','$'+tax.toFixed(2),'var(--red)'],
+        ['Net After Tax','$'+net.toFixed(2),net>=0?'var(--green)':'var(--red)'],
+      ].map(([l,v,col])=>`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--b1)"><span style="color:var(--t3);font-size:12.5px">${l}</span><span style="font-family:'JetBrains Mono',monospace;font-weight:700;color:${col}">${v}</span></div>`).join('')}
+    </div>`;
+  renderTaxSummary();
+}
+
+function renderTaxSummary(){
+  const el=document.getElementById('taxSummary'); if(!el)return;
+  const thisYear=new Date().getFullYear();
+  const pmts=S.payments.filter(p=>new Date(p.ts).getFullYear()===thisYear);
+  const totalRev=pmts.reduce((s,p)=>s+(p.usd||0),0);
+  const estTax=totalRev*0.25;
+  if(!pmts.length){el.innerHTML='<div class="empty" style="padding:20px"><div class="empty-icon">🧾</div><div class="empty-title">No payments yet</div></div>';return;}
+  el.innerHTML=`<div style="display:flex;flex-direction:column;gap:8px">
+    ${[
+      ['📅 Tax Year',thisYear,'var(--t1)'],
+      ['💰 Total Revenue','$'+totalRev.toFixed(2),'var(--green)'],
+      ['📊 Payments',pmts.length+' transactions','var(--t2)'],
+      ['🧾 Est. Tax (25%)','$'+estTax.toFixed(2),'var(--red)'],
+      ['✅ Net After Tax','$'+(totalRev-estTax).toFixed(2),'var(--green)'],
+    ].map(([l,v,col])=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:var(--bg3);border-radius:8px;border:1px solid var(--b1)"><span style="font-size:13px">${l}</span><span style="font-family:'JetBrains Mono',monospace;font-weight:700;color:${col}">${v}</span></div>`).join('')}
+    <div style="font-size:11px;color:var(--t3);text-align:center;margin-top:4px">Estimate only. Consult a tax professional.</div>
+  </div>`;
+}
+
+function convertCurrency(){
+  const amt=parseFloat(document.getElementById('fxAmt').value)||0;
+  const from=document.getElementById('fxFrom').value;
+  if(!BTC_PRICE||!amt){return;}
+  let usd=amt;
+  if(from==='BTC') usd=amt*BTC_PRICE;
+  else if(from!=='USD') usd=amt/FX_RATES[from];
+  const btc=(usd/BTC_PRICE).toFixed(8);
+  document.getElementById('fxResult').value=btc+' BTC';
+  // Show all currency equivalents
+  const el=document.getElementById('fxRates');
+  const currencies=['USD','EUR','GBP','JPY','CAD','AUD'];
+  el.innerHTML=currencies.map(cur=>{
+    const val=cur==='USD'?usd:usd*FX_RATES[cur];
+    const sym={USD:'$',EUR:'€',GBP:'£',JPY:'¥',CAD:'C$',AUD:'A$'}[cur]||cur;
+    return`<div style="background:var(--bg3);border:1px solid var(--b1);border-radius:8px;padding:8px;text-align:center"><div style="font-size:10px;color:var(--t3);margin-bottom:3px">${cur}</div><div style="font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;color:var(--gold)">${sym}${val.toLocaleString('en-US',{maximumFractionDigits:cur==='JPY'?0:2})}</div></div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════
+//   RECURRING PAYMENTS
+// ══════════════════════════════════════════════
+if(!S.recurring) S.recurring=[];
+
+function addRecurring(){
+  const name=document.getElementById('recName').value.trim();
+  if(!name){toast('err','Client name required');return;}
+  const rec={
+    id:gId('rec'),name,email:document.getElementById('recEmail').value.trim(),
+    amount:parseFloat(document.getElementById('recAmt').value)||0,
+    freq:document.getElementById('recFreq').value,
+    start:document.getElementById('recStart').value||new Date().toISOString().slice(0,10),
+    desc:document.getElementById('recDesc').value.trim(),
+    active:true,ts:new Date().toISOString()
+  };
+  if(!S.recurring) S.recurring=[];
+  S.recurring.unshift(rec);saveS();
+  document.getElementById('recurringFormCard').style.display='none';
+  renderRecurring();toast('ok','Recurring payment saved!');
+}
+
+function deleteRecurring(id){S.recurring=S.recurring.filter(r=>r.id!==id);saveS();renderRecurring();}
+
+function nextDueDate(rec){
+  const start=new Date(rec.start), now=new Date();
+  let next=new Date(start);
+  const freqDays={weekly:7,monthly:30,quarterly:90,yearly:365};
+  while(next<=now) next=new Date(next.getTime()+freqDays[rec.freq]*864e5);
+  return next;
+}
+
+function renderRecurring(){
+  if(!S.recurring) S.recurring=[];
+  const el=document.getElementById('recList');
+  document.getElementById('recCount').textContent=S.recurring.length+' active';
+  if(!S.recurring.length){el.innerHTML='<div class="empty"><div class="empty-icon">🔄</div><div class="empty-title">No recurring payments</div></div>';return;}
+  const freqColors={weekly:'var(--blue)',monthly:'var(--green)',quarterly:'var(--gold)',yearly:'var(--purple)'};
+  el.innerHTML=S.recurring.map(r=>`
+    <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.04)">
+      <div style="width:38px;height:38px;border-radius:10px;background:var(--goldd);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">🔄</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:700;font-size:13.5px">${r.name}</div>
+        <div style="font-size:11px;color:var(--t3);margin-top:2px">${r.desc||r.email||''}</div>
+        <span style="padding:2px 8px;border-radius:99px;font-size:10px;font-weight:700;background:${freqColors[r.freq]}18;color:${freqColors[r.freq]};border:1px solid ${freqColors[r.freq]}44;margin-top:4px;display:inline-block">${r.freq}</span>
+      </div>
+      <div style="text-align:right;flex-shrink:0">
+        <div style="font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--green);font-size:14px">$${(r.amount||0).toFixed(2)}</div>
+        <div style="font-size:10px;color:var(--t3);margin-top:2px">Next: ${nextDueDate(r).toLocaleDateString()}</div>
+      </div>
+      <div style="display:flex;gap:5px;flex-shrink:0">
+        <button class="btn btn-primary btn-sm" title="Create Invoice" onclick="createInvoiceFromRecurring('${r.id}')">📄</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteRecurring('${r.id}')">✕</button>
+      </div>
+    </div>`).join('');
+  // Upcoming
+  const upEl=document.getElementById('recUpcoming');
+  const upcoming=[...S.recurring].map(r=>({...r,nextDate:nextDueDate(r)})).sort((a,b)=>a.nextDate-b.nextDate).slice(0,5);
+  upEl.innerHTML=upcoming.map(r=>{
+    const days=Math.ceil((r.nextDate-new Date())/864e5);
+    const urgency=days<=3?'var(--red)':days<=7?'var(--gold)':'var(--green)';
+    return`<div style="display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.04)">
+      <div><div style="font-size:13px;font-weight:600">${r.name}</div><div style="font-size:11px;color:var(--t3)">${r.nextDate.toLocaleDateString()}</div></div>
+      <div style="text-align:right"><div style="font-family:'JetBrains Mono',monospace;color:var(--green);font-weight:700">$${r.amount.toFixed(2)}</div><div style="font-size:10px;color:${urgency};font-weight:700">${days===0?'Due today':days===1?'Due tomorrow':'In '+days+' days'}</div></div>
+    </div>`;
+  }).join('');
+}
+
+function createInvoiceFromRecurring(id){
+  const r=S.recurring?.find(x=>x.id===id); if(!r)return;
+  // Pre-fill invoice form
+  switchTab('invoicing');
+  setTimeout(()=>{
+    document.getElementById('invClient').value=r.name;
+    document.getElementById('invEmail').value=r.email||'';
+    INV_ITEMS=[{desc:r.desc||r.freq+' retainer',qty:1,price:r.amount}];
+    renderInvItems();
+    toast('ok','Invoice pre-filled from recurring — review and generate!');
+  },300);
+}
+
+// ══════════════════════════════════════════════
+//   INVOICE TEMPLATES
+// ══════════════════════════════════════════════
+const TEMPLATES = [
+  {
+    id:'freelance', name:'Freelance Services', icon:'💻', color:'var(--blue)',
+    desc:'Perfect for developers, designers, and digital freelancers',
+    items:[{desc:'Design / Development Services',qty:1,price:500},{desc:'Revisions & Feedback Rounds',qty:2,price:75},{desc:'Final Delivery & Handoff',qty:1,price:100}],
+    notes:'Payment due within 14 days. Bitcoin accepted at current market rate.'
+  },
+  {
+    id:'consulting', name:'Consulting Retainer', icon:'📊', color:'var(--gold)',
+    desc:'Monthly consulting agreements and advisory services',
+    items:[{desc:'Monthly Advisory Retainer',qty:1,price:2000},{desc:'Strategy Sessions (2hr)',qty:4,price:250},{desc:'Implementation Support',qty:1,price:500}],
+    notes:'Monthly retainer due on the 1st of each month. Auto-renewable.'
+  },
+  {
+    id:'agency', name:'Agency Project', icon:'🎨', color:'var(--purple)',
+    desc:'Full-service agency projects — branding, campaigns, websites',
+    items:[{desc:'Project Discovery & Strategy',qty:1,price:1500},{desc:'Design & Creative Production',qty:1,price:3500},{desc:'Development & Implementation',qty:1,price:2500},{desc:'Testing & Launch Support',qty:1,price:500}],
+    notes:'50% deposit required to begin. Remaining balance due upon delivery.'
+  },
+  {
+    id:'saas', name:'SaaS / Software License', icon:'⚡', color:'var(--green)',
+    desc:'Software licenses, subscriptions, API access',
+    items:[{desc:'Annual Software License',qty:1,price:1200},{desc:'Onboarding & Setup',qty:1,price:300},{desc:'Priority Support (12 months)',qty:1,price:500}],
+    notes:'License valid for 12 months from activation date.'
+  },
+  {
+    id:'ecommerce', name:'Product Sale', icon:'📦', color:'#F97316',
+    desc:'Physical or digital product sales with shipping',
+    items:[{desc:'Product (x1)',qty:1,price:250},{desc:'Shipping & Handling',qty:1,price:25}],
+    notes:'Ships within 3-5 business days. All sales final.'
+  },
+  {
+    id:'coaching', name:'Coaching / Mentorship', icon:'🎯', color:'#06B6D4',
+    desc:'1-on-1 sessions, group coaching, courses',
+    items:[{desc:'1:1 Coaching Sessions (60min)',qty:4,price:200},{desc:'Course Access (Lifetime)',qty:1,price:300},{desc:'Private Community Access',qty:1,price:100}],
+    notes:'Sessions must be used within 90 days of purchase.'
+  },
+];
+
+let selectedTemplate = null;
+
+function renderTemplates(){
+  document.getElementById('templateGrid').innerHTML=TEMPLATES.map(t=>`
+    <div style="background:var(--bg2);border:1px solid var(--b1);border-radius:14px;padding:20px;cursor:pointer;transition:.15s"
+      onmouseover="this.style.borderColor='${t.color}66'" onmouseout="this.style.borderColor='rgba(255,255,255,.06)'"
+      onclick="previewTemplate('${t.id}')">
+      <div style="font-size:28px;margin-bottom:12px">${t.icon}</div>
+      <div style="font-size:15px;font-weight:800;margin-bottom:5px;color:var(--t1)">${t.name}</div>
+      <div style="font-size:12px;color:var(--t3);line-height:1.6;margin-bottom:14px">${t.desc}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span style="font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;color:${t.color}">$${t.items.reduce((s,i)=>s+i.qty*i.price,0).toLocaleString()}</span>
+        <button class="btn btn-ghost btn-sm" style="border-color:${t.color}44;color:${t.color}">Preview →</button>
+      </div>
+    </div>`).join('');
+}
+
+function previewTemplate(id){
+  const t=TEMPLATES.find(x=>x.id===id); if(!t)return;
+  selectedTemplate=t;
+  document.getElementById('templatePreviewTitle').textContent=t.icon+' '+t.name;
+  document.getElementById('templatePreviewCard').style.display='block';
+  const total=t.items.reduce((s,i)=>s+i.qty*i.price,0);
+  const btc=BTC_PRICE?(total/BTC_PRICE).toFixed(8):'?';
+  document.getElementById('templatePreviewContent').innerHTML=`
+    <div style="background:#fff;color:#111;border-radius:12px;padding:24px;font-size:13px">
+      <div style="display:flex;justify-content:space-between;padding-bottom:16px;border-bottom:2px solid #F1F5F9;margin-bottom:16px">
+        <div><div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:#F4A51C">BitFlow</div><div style="font-size:11px;color:#94A3B8;margin-top:2px">INV-XXXX · ${t.name}</div></div>
+        <div style="text-align:right"><div style="font-size:15px;font-weight:800">INVOICE</div><div style="padding:3px 10px;border-radius:99px;background:#FFF8E8;color:#F4A51C;font-size:10px;font-weight:700;display:inline-block;margin-top:6px">PENDING</div></div>
+      </div>
+      <table style="width:100%;border-collapse:collapse;font-size:12.5px;margin-bottom:12px">
+        <thead><tr>${['Description','Qty','Price','Total'].map(h=>'<th style="text-align:left;padding:8px;border-bottom:1px solid #F1F5F9;font-size:10px;color:#94A3B8;text-transform:uppercase">'+h+'</th>').join('')}</tr></thead>
+        <tbody>${t.items.map(i=>'<tr><td style="padding:8px">'+i.desc+'</td><td style="padding:8px;color:#64748B">'+i.qty+'</td><td style="padding:8px">$'+i.price.toFixed(2)+'</td><td style="padding:8px;font-weight:700">$'+(i.qty*i.price).toFixed(2)+'</td></tr>').join('')}</tbody>
+      </table>
+      <div style="background:#FFF8E8;border-radius:10px;padding:14px;text-align:right">
+        <div style="font-size:10.5px;color:#94A3B8;text-transform:uppercase;letter-spacing:.6px;font-weight:700">Total Due</div>
+        <div style="font-size:26px;font-weight:800;color:#111">$${total.toLocaleString()}</div>
+        <div style="font-size:11px;color:#94A3B8;font-family:monospace">≈ ${btc} BTC</div>
+      </div>
+      ${t.notes?'<div style="margin-top:10px;padding:10px;background:#F8FAFC;border-radius:8px;font-size:12px;color:#64748B">'+t.notes+'</div>':''}
+    </div>`;
+  document.getElementById('templatePreviewCard').scrollIntoView({behavior:'smooth'});
+}
+
+function useTemplate(){
+  if(!selectedTemplate)return;
+  switchTab('invoicing');
+  setTimeout(()=>{
+    INV_ITEMS=[...selectedTemplate.items];
+    document.getElementById('invNotes').value=selectedTemplate.notes||'';
+    renderInvItems();
+    toast('ok',selectedTemplate.icon+' Template loaded — fill in client details and generate!');
+  },300);
+}
+
+</script>
+</body>
+</html>

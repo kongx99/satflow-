@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: satflow-backend
+    env: node
+    region: us-west1
+    plan: free
+    rootDirectory: backend
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 3001
+      - key: JWT_SECRET
+        generateValue: true
+      - key: OWNER_BTC_ADDRESS
+        sync: false
+      - key: FRONTEND_URL
+        value: https://bitnobl.netlify.app
+      - key: MEMPOOL_API
+        value: https://mempool.space/api
+      - key: COINGECKO_API
+        value: https://api.coingecko.com/api/v3
+    healthCheckPath: /health
+    autoDeploy: true
